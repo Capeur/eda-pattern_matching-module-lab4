@@ -817,7 +817,7 @@
       if (resumeTimers[qi]) clearTimeout(resumeTimers[qi]);
       resumeTimers[qi] = setTimeout(() => {
         resumeTimers[qi] = 0;
-        if (stage.classList.contains("asking") && askIdx === qi) play();
+        if (stage.classList.contains("asking") && askIdx === qi) play(true);   // v5.9.1: automatic resume
       }, ms);
     }
     /** Keep the CSS "live" marker on the asked card only (the one that paints above and catches the pointer). */
@@ -840,9 +840,13 @@
       syncLive();
       paintBench();
     }
-    function play() {
+    function play(fromTimer) {
       if (cx.FREE) cx.leaveFree();
-      if (au.ended || au.currentTime >= DUR - 0.05) { au.currentTime = 0; resetAsk(0); }
+      // v5.9.1: an AUTOMATIC resume (answer timer / reaction end) must never restart the part or skip
+      // past EOF — if the audio already ended there is nothing left to resume, so only dismiss the card.
+      // Only an explicit user replay (transport Play / Space / Continue / chapter) restarts from 0.
+      if (au.ended && fromTimer) { dismissAsk(); return; }
+      if (!fromTimer && (au.ended || au.currentTime >= DUR - 0.05)) { au.currentTime = 0; resetAsk(0); }
       dismissAsk();   // v5.4: a resume (Play / Space / Continue / Skip / player order) dismisses the card at once
       const p = au.play(); if (p && p.catch) p.catch(() => {});
     }
@@ -1070,7 +1074,7 @@
           if (resumeTimers[o.qi]) clearTimeout(resumeTimers[o.qi]);
           resumeTimers[o.qi] = setTimeout(() => {
             resumeTimers[o.qi] = 0;
-            if (stage.classList.contains("asking") && askIdx === o.qi) play();
+            if (stage.classList.contains("asking") && askIdx === o.qi) play(true);   // v5.9.1: automatic resume
           }, 2500);
         }
       }));
