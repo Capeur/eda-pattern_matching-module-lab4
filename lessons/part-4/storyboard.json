@@ -1,0 +1,186 @@
+{
+ "scene": "pattern",
+ "pageTitle": {
+  "en": "Lab 04 · Part 4 — Per-layer limits and the marker",
+  "fr": "Lab 04 · partie 4 — Les limites par couche et le marqueur",
+  "zh": "实验 04 · 第 4 部分 — 各层限制与标记"
+ },
+ "eyebrow": {
+  "en": "learn_pattern_matching · Lab 04 · animated lesson",
+  "fr": "learn_pattern_matching · Lab 04 · leçon animée",
+  "zh": "learn_pattern_matching · 实验 04 · 动画课程"
+ },
+ "title": {
+  "en": "Per-layer limits and the marker",
+  "fr": "Les limites par couche et le marqueur",
+  "zh": "各层限制与标记"
+ },
+ "lede": {
+  "en": "No — the thin of A is four, over three. This part looks at the limit itself: each shape is judged by its own layer's limit, a layer without a rule is skipped, and the matcher records one marker per breaking shape. Watch the single marker appear on D, then answer the pause-and-guess card.",
+  "fr": "Non — le thin de A est quatre, au-dessus de trois. Cette partie regarde la limite elle-même : chaque forme est jugée par la limite de sa propre couche, une couche sans règle est ignorée, et le matcher enregistre un marqueur par forme en infraction. Regardez l'unique marqueur apparaître sur D, puis répondez à la carte pause-et-devinez.",
+  "zh": "不——A 的 thin 是 4，大于 3。本部分仔细看限制本身：每个图形都按自己所在层的限制判定，没有规则的层会被跳过，匹配器为每个违规图形记录一条标记。观看唯一的标记出现在 D 上，然后回答“暂停猜一猜”卡片。"
+ },
+ "anchors": {
+  "no17":       { "slide": 17, "en": "No#0",       "fr": "Non#0",      "zh": "不#0"   },
+  "nomarker17": { "slide": 17, "en": "marker#0",   "fr": "marqueur#0", "zh": "标记#0" },
+  "limit17":    { "slide": 17, "en": "limit#0",    "fr": "limite#0",   "zh": "限制#0" },
+  "sits18":     { "slide": 18, "en": "sits",       "fr": "sur#0",      "zh": "在#0"   },
+  "limit18":    { "slide": 18, "en": "limit#0",    "fr": "limite#0",   "zh": "限制#0" },
+  "identical19": { "slide": 19, "en": "identical", "fr": "identiques", "zh": "相同#0" },
+  "passes19":   { "slide": 19, "en": "passes",     "fr": "conforme#0", "zh": "通过#0" },
+  "fails19":    { "slide": 19, "en": "fails",      "fr": "échoue",     "zh": "违规"   },
+  "some20":     { "slide": 20, "en": "Some",       "fr": "Certaines",  "zh": "有些"   },
+  "skipped20":  { "slide": 20, "en": "skipped",    "fr": "ignorée",    "zh": "跳过"   },
+  "chip20":     { "slide": 20, "en": "chip",       "fr": "puce",       "zh": "芯片"   },
+  "matcher21":  { "slide": 21, "en": "matcher",    "fr": "matcher",    "zh": "匹配器" },
+  "space21":    { "slide": 21, "en": "space",      "fr": "espace",     "zh": "间距"   },
+  "type21":     { "slide": 21, "en": "type",       "fr": "type",       "zh": "类型"   },
+  "layer21":    { "slide": 21, "en": "layer",      "fr": "couche",     "zh": "层#0"   },
+  "single21":   { "slide": 21, "en": "single",     "fr": "unique",     "zh": "一个#0" },
+  "thin21":     { "slide": 21, "en": "thin",       "fr": "thin",       "zh": "thin"   },
+  "limit21":    { "slide": 21, "en": "limit",      "fr": "limite",     "zh": "限制#0" },
+  "order22":    { "slide": 22, "en": "order",      "fr": "ordre",      "zh": "顺序"   },
+  "marker22":   { "slide": 22, "en": "marker#0",   "fr": "marqueur#0", "zh": "标记#0" },
+  "names22":    { "slide": 22, "en": "names",      "fr": "nomme",      "zh": "注明#0" },
+  "raise23":    { "slide": 23, "en": "raise",      "fr": "Augmentez",  "zh": "提高"   },
+  "pause23":    { "slide": 23, "en": "Pause",      "fr": "Pause",      "zh": "暂停"   }
+ },
+ "pattern": {},
+ "initial": { "camera": "A", "focus": "M1", "markers": 0, "hl": ["A"], "width": "A" },
+ "timeline": [
+  { "at": "@limit17-0.4", "dim": 0.25, "focus": "all", "width": "none", "hl": [] },
+  { "at": "@limit17+2.6", "dim": 1, "camera": "chip" },
+  { "at": "@sits18",      "camera": "C", "focus": "M2", "width": "C" },
+  { "at": "@identical19", "camera": "chip", "focus": "all", "width": "none" },
+  { "at": "@matcher21",   "focus": "M1", "width": "D" },
+  { "at": "slide:22",     "camera": "D" },
+  { "at": "@marker22",    "markers": 1 },
+  { "at": "@raise23",     "camera": "chip", "width": "none", "hl": ["A", "B", "D"] },
+  { "at": "@pause23-0.4", "dim": 0.25, "hl": [] }
+ ],
+ "show": [
+  { "show": "counter", "from": "@marker22", "to": "end" },
+  { "show": "highlight", "from": "@raise23", "to": "@pause23-0.4", "ids": ["A", "B", "D"] }
+ ],
+ "widgets": { "counter": { "x": 3, "y": 78 } },
+ "overlays": [
+  { "from": "@no17", "to": "@limit17", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "No: A **passes**", "fr": "Non : A est **conforme**", "zh": "不：A **通过**" } },
+  { "from": "@nomarker17", "to": "@limit17", "x": 3, "y": 80, "type": "tag",
+   "text": { "en": "no marker for A", "fr": "aucun marqueur pour A", "zh": "A 没有标记" } },
+  { "from": "@limit17", "to": "@limit17+2.6", "type": "question", "q": 0 },
+  { "from": "@sits18+1.4", "to": "slide:19", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "Your own layer's **limit**", "fr": "La limite de **votre propre couche**", "zh": "自己所在层的**限制**" } },
+  { "from": "@limit18", "to": "slide:19", "x": 3, "y": 80, "type": "tag",
+   "text": { "en": "M2 limit: three", "fr": "limite M2 : trois", "zh": "M2 限制：3" } },
+  { "from": "@identical19+1.4", "to": "slide:20", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "Same shape, two **verdicts**", "fr": "Même forme, deux **verdicts**", "zh": "同一图形，两种**判定**" } },
+  { "from": "@passes19", "to": "slide:20", "x": 66, "y": 3, "type": "tags",
+   "items": [
+    { "at": "@passes19", "text": { "en": "4 × 4 on M1, limit three: pass", "fr": "4 × 4 sur M1, limite trois : conforme", "zh": "4×4 在 M1，限制 3：通过" } },
+    { "at": "@fails19",  "text": { "en": "4 × 4 on M2, limit five: fail", "fr": "4 × 4 sur M2, limite cinq : échoué", "zh": "4×4 在 M2，限制 5：违规" } }
+   ] },
+  { "from": "@some20", "to": "slide:21", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "No rule, no **marker**", "fr": "Pas de règle, pas de **marqueur**", "zh": "无规则，无**标记**" } },
+  { "from": "@skipped20", "to": "slide:21", "x": 66, "y": 3, "type": "tags",
+   "items": [
+    { "at": "@skipped20", "text": { "en": "layer without a rule: skipped", "fr": "couche sans règle : ignorée", "zh": "无规则的层：跳过" } },
+    { "at": "@chip20",    "text": { "en": "our chip: every layer has a rule", "fr": "notre puce : chaque couche a une règle", "zh": "我们的芯片：每层都有规则" } }
+   ] },
+  { "from": "@matcher21", "to": "slide:22", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "The **marker**", "fr": "Le **marqueur**", "zh": "**标记**" },
+   "sub":  { "en": "{same schema as the Lab 03 space markers@space21}",
+             "fr": "{le même schéma que les marqueurs d'espace du Lab 03@space21}",
+             "zh": "{与第 03 实验的间距标记相同的格式@space21}" } },
+  { "from": "@type21", "to": "slide:22", "x": 62, "y": 3, "type": "vocab",
+   "items": [
+    { "k": { "en": "Type",  "fr": "Type",   "zh": "类型" }, "text": { "en": "width",            "fr": "width",          "zh": "宽度" },     "at": "@type21" },
+    { "k": { "en": "Layer", "fr": "Couche", "zh": "层"   }, "text": { "en": "M1",               "fr": "M1",             "zh": "M1" },       "at": "@layer21" },
+    { "k": { "en": "Shape", "fr": "Forme",  "zh": "图形" }, "text": { "en": "the single shape", "fr": "la forme unique", "zh": "那一个图形" }, "at": "@single21" },
+    { "k": { "en": "Value", "fr": "Valeur", "zh": "值"   }, "text": { "en": "the thin",         "fr": "le thin",        "zh": "thin" },     "at": "@thin21" },
+    { "k": { "en": "Limit", "fr": "Limite", "zh": "限制" }, "text": { "en": "the limit",        "fr": "la limite",      "zh": "限制" },     "at": "@limit21" }
+   ] },
+  { "from": "@order22", "to": "slide:23", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "**One** marker on this chip", "fr": "**Un** marqueur sur cette puce", "zh": "这块芯片上**一条**标记" },
+   "sub":  { "en": "{D, thin one, limit three@names22}",
+             "fr": "{D, thin un, limite trois@names22}",
+             "zh": "{D，thin 为 1，限制为 3@names22}" } },
+  { "from": "@order22", "to": "slide:23", "x": 66, "y": 3, "type": "tag",
+   "text": { "en": "input order", "fr": "ordre d'entrée", "zh": "输入顺序" } },
+  { "from": "@pause23", "to": "slide:23:end+0.3", "x": 0, "y": 4, "type": "bigq",
+   "text": { "en": "Limit five: how many **markers**?",
+             "fr": "Limite cinq : combien de **marqueurs** ?",
+             "zh": "限制为 5：多少条**标记**？" } },
+  { "from": "slide:23:end+0.3", "to": "end", "type": "question" }
+ ],
+ "questions": [
+  { "at": "@limit17",
+   "text": { "en": "A shape on M2 is measured. **Which limit** judges it?",
+             "fr": "Une forme sur M2 est mesurée. **Quelle limite** la juge ?",
+             "zh": "测量一个 M2 层上的图形。**哪条限制**判定它？" },
+   "hint": { "en": "The shape's width, height and thin are already measured.",
+             "fr": "La largeur, la hauteur et le thin de la forme sont déjà mesurés.",
+             "zh": "这个图形的宽度、高度和 thin 已经测量过了。" },
+   "options": [
+    { "label": { "en": "M2's own limit", "fr": "La limite de M2", "zh": "M2 自己的限制" },
+     "reply": { "en": "Right. Each shape uses its own layer's limit.",
+                "fr": "Exact. Chaque forme utilise la limite de sa propre couche.",
+                "zh": "对。每个图形都使用自己所在层的限制。" },
+     "correct": true,
+     "reaction": { "anim": { "kind": "pulse", "target": "C" } } },
+    { "label": { "en": "M1's limit", "fr": "La limite de M1", "zh": "M1 的限制" },
+     "reply": { "en": "No. Never another layer's limit.",
+                "fr": "Non. Jamais la limite d'une autre couche.",
+                "zh": "不对。永远不会用另一层的限制。" },
+     "reaction": { "anim": { "kind": "shake", "target": "C" } } },
+    { "label": { "en": "The smallest limit of all layers", "fr": "La plus petite limite de toutes les couches", "zh": "所有层中最小的限制" },
+     "reply": { "en": "No. Only the shape's own layer decides.",
+                "fr": "Non. Seule la couche de la forme décide.",
+                "zh": "不对。只有图形自己所在的层决定。" },
+     "reaction": { "anim": { "kind": "shake", "target": "C" } } }
+   ] }
+ ],
+ "question": {
+  "at": "slide:23:end+0.3",
+  "text": { "en": "At a limit of **five**, how many markers does M1 get?",
+            "fr": "À une limite de **cinq**, combien de marqueurs M1 obtient-elle ?",
+            "zh": "限制为 **5** 时，M1 会得到多少条标记？" },
+  "hint": { "en": "The M1 shapes are A, B and D, with thins four, three and one.",
+            "fr": "Les formes M1 sont A, B et D, avec des thins quatre, trois et un.",
+            "zh": "M1 的图形是 A、B 和 D，thin 分别为 4、3 和 1。" },
+  "options": [
+   { "label": { "en": "One", "fr": "Un", "zh": "1" },
+    "reply": { "en": "No. Four, three and one are all under five.",
+               "fr": "Non. Quatre, trois et un sont tous sous cinq.",
+               "zh": "不对。4、3 和 1 都小于 5。" } },
+   { "label": { "en": "Two", "fr": "Deux", "zh": "2" },
+    "reply": { "en": "No. All three thins are under five.",
+               "fr": "Non. Les trois thins sont sous cinq.",
+               "zh": "不对。三个 thin 都小于 5。" } },
+   { "label": { "en": "Three", "fr": "Trois", "zh": "3" },
+    "reply": { "en": "Right. A, B and D all break at five. Part 5 counts them.",
+               "fr": "Exact. A, B et D enfreignent tous à cinq. La partie 5 les compte.",
+               "zh": "对。A、B 和 D 在限制 5 下都违规。第 5 部分会数它们。" },
+    "correct": true,
+    "reaction": { "anim": { "kind": "pulse", "target": "D" } } }
+  ]
+ },
+ "chapters": [
+  { "at": "start",    "title": { "en": "The answer",         "fr": "La réponse",                    "zh": "答案"       } },
+  { "at": "slide:18", "title": { "en": "Own layer's limit",  "fr": "La limite de sa propre couche", "zh": "自己所在层的限制" } },
+  { "at": "slide:21", "title": { "en": "The marker",         "fr": "Le marqueur",                   "zh": "标记"       } },
+  { "at": "slide:22", "title": { "en": "One marker",         "fr": "Un marqueur",                   "zh": "一条标记"   } }
+ ],
+ "claims": [
+  { "width": "A", "value": 4, "limit": 3 },
+  { "width": "C", "value": 4, "limit": 3 },
+  { "width": "D", "value": 1, "limit": 3 },
+  { "markers": 1 }
+ ],
+ "pausing": { "tail": 3.0 },
+ "note": {
+  "en": "Slides 17-23 of module01-05-single-layer-region. Data: examples/width_check.py --json on the canonical tiny_patterns.json (saved as lessons/part-4/width-check.json); the engine recomputes every marker from the shapes and rules. Width-only part (CURRICULUM_MAP Lab 04): no gap key, no space claims, no Lab 03 widget; the Lab 03 marker-schema reference is one sentence (slide 21). Deviations from LESSON_PLANS.md are listed in lessons/part-4/README.md.",
+  "fr": "Diapositives 17-23 de module01-05-single-layer-region. Données : examples/width_check.py --json sur le tiny_patterns.json canonique (copie : lessons/part-4/width-check.json) ; le moteur recalcule chaque marqueur à partir des formes et des règles. Partie largeur uniquement (CURRICULUM_MAP Lab 04) : pas de clé gap, pas de revendication d'espace, pas de widget du Lab 03 ; la référence au schéma de marqueur du Lab 03 tient en une phrase (diapositive 21). Les écarts par rapport à LESSON_PLANS.md sont listés dans lessons/part-4/README.md.",
+  "zh": "module01-05-single-layer-region 的第 17-23 张幻灯片。数据：canonical tiny_patterns.json 上的 examples/width_check.py --json（副本：lessons/part-4/width-check.json）；引擎根据图形和规则重新计算每个标记。仅宽度部分（CURRICULUM_MAP Lab 04）：无 gap 键、无间距声明、无 Lab 03 的部件；Lab 03 标记格式的引用只有一句话（第 21 张）。相对 LESSON_PLANS.md 的偏差列在 lessons/part-4/README.md 中。"
+ }
+}

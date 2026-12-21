@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>实验 04 · 第 4 部分 — 各层限制与标记</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+/* v5.3: follow the site-wide light/dark theme (localStorage "site-theme", written by the page that frames this
+   lesson). Same-origin pages hear the "storage" event, so a toggle on the site flips this page live too. */
+try { var __t = localStorage.getItem("site-theme"); if (__t === "dark" || __t === "light") document.documentElement.dataset.theme = __t; } catch (e) {}
+window.addEventListener("storage", function (e) { if (e.key === "site-theme") document.documentElement.dataset.theme = (e.newValue === "dark" || e.newValue === "light") ? e.newValue : ""; });
+</script>
+<style>@font-face{font-family:'Fraunces';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fraunces-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-700-normal.woff2) format('woff2')}</style>
+<meta name="lesson:title" content="各层限制与标记">
+<meta name="lesson:duration" content="155.6">
+<meta name="lesson:engine" content="5.9">
+<style>
+/* lesson.css — styles for the animated lesson player (lesson-engine.js).
+   Layout: one reading column. A 16:9 stage carries the lesson; captions and transport sit under it,
+   then chapters and the "your turn" bench. Group colours follow the course labs: the group holding
+   the first node name is blue, the next green, then amber and rose; cut edges are red. */
+:root {
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --ink: #17201c;
+  --muted: #56625c;
+  --line: #d6ddd8;
+  --stage: #fbfcfa;
+  --edge: #7a8780;
+  --g0: #1d4ed8;
+  --g1: #0f6b5c;
+  --g2: #b45309;
+  --g3: #9f1239;
+  --cut: #dc2626;
+  --heavy: #b45309;
+  --copper: #a8662a;
+  --unplaced: #94a3b8;
+  --tint0: rgba(29, 78, 216, 0.07);
+  --tint1: rgba(15, 107, 92, 0.08);
+  --said: #17201c;
+  --unsaid: #9aa49f;
+  --mark: #fde68a;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1412; --surface: #151d1a; --ink: #e6ece9; --muted: #9ba7a1; --line: #2a3531;
+    --stage: #111916; --edge: #85938c; --g0: #6f8fff; --g1: #36b39b; --g2: #f59e0b; --g3: #fb7185;
+    --cut: #f87171; --heavy: #f59e0b; --copper: #d39a5c; --unplaced: #66758a;
+    --tint0: rgba(111, 143, 255, 0.10); --tint1: rgba(54, 179, 155, 0.10);
+    --said: #e6ece9; --unsaid: #5f6b66; --mark: #78350f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1412; --surface: #151d1a; --ink: #e6ece9; --muted: #9ba7a1; --line: #2a3531;
+  --stage: #111916; --edge: #85938c; --g0: #6f8fff; --g1: #36b39b; --g2: #f59e0b; --g3: #fb7185;
+  --cut: #f87171; --heavy: #f59e0b; --copper: #d39a5c; --unplaced: #66758a;
+  --tint0: rgba(111, 143, 255, 0.10); --tint1: rgba(54, 179, 155, 0.10);
+  --said: #e6ece9; --unsaid: #5f6b66; --mark: #78350f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }   /* v5.4: the canvas itself follows the theme — an embedded page never falls back to the default white in dark mode */
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px; margin: 0;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 22px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.lede a, .note a { color: inherit; }
+
+/* ---------- player ---------- */
+.player { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: var(--stage); container-type: inline-size; overflow: hidden; }
+.stage svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.ov { position: absolute; opacity: 0; will-change: opacity, transform; }
+.ov [data-a] { display: inline-block; opacity: 0; }
+
+.hl { font-family: var(--display); font-weight: 700; font-size: 4.3cqw; line-height: 1.08; letter-spacing: -0.01em; max-width: 60cqw; }
+.hl b, .tag b, .sub b, .qcard b { color: var(--g0); font-weight: 700; }
+.red { color: var(--cut); }
+.sub { font-family: var(--body); font-size: 2.1cqw; color: var(--muted); font-weight: 600; margin-top: .6cqw; }
+.term { display: grid; gap: .4cqw; background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: 1.4cqw 1.8cqw; box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.06); }
+.term .t { font-family: var(--display); font-size: 3.4cqw; font-weight: 700; }
+.term .d { font-size: 1.9cqw; color: var(--muted); }
+.chip { display: inline-block; font-family: var(--mono); font-size: 2.2cqw; font-weight: 500; padding: .5cqw 1.3cqw; border-radius: 99px; border: 2px solid var(--ink); background: var(--surface); }
+.tag { font-family: var(--body); font-weight: 700; font-size: 2.2cqw; background: var(--surface); border: 1px solid var(--line); border-radius: .9cqw; padding: .6cqw 1.2cqw; }
+.tags { display: grid; gap: 1cqw; justify-items: start; }
+.tag .n, .num { font-family: var(--mono); color: var(--heavy); }
+.label { font-family: var(--display); font-weight: 700; font-size: 2.8cqw; }
+.label.c0 { color: var(--g0); } .label.c1 { color: var(--g1); } .label.c2 { color: var(--g2); } .label.c3 { color: var(--g3); }
+.vocab { display: grid; gap: .8cqw; font-size: 2cqw; }
+.vocab div { background: var(--surface); border: 1px solid var(--line); border-radius: .8cqw; padding: .5cqw 1.1cqw; }
+.vocab b { font-family: var(--display); font-size: 2.3cqw; margin-right: .6cqw; }
+.eq { font-family: var(--mono); font-size: 3.4cqw; font-weight: 500; background: var(--surface); border: 1px solid var(--line); border-radius: 1cqw; padding: 1cqw 1.6cqw; white-space: nowrap; }
+.eq .red { font-weight: 700; }
+.stamp { font-family: var(--display); font-weight: 700; font-size: 6cqw; color: var(--cut); border: .45cqw solid var(--cut); border-radius: 1cqw; padding: .2cqw 1.6cqw; rotate: -9deg; letter-spacing: .06em; text-transform: uppercase; background: color-mix(in srgb, var(--stage) 80%, transparent); }
+.bigq { width: 100cqw; }
+.bigq .q { font-family: var(--display); font-size: 16cqw; font-weight: 700; line-height: 1; color: var(--muted); text-align: center; }
+.bigq .hl { max-width: none; text-align: center; font-size: 3.6cqw; }
+.cmp { display: grid; gap: 1cqw; background: var(--surface); border: 1px solid var(--line); border-radius: 1.4cqw; padding: 2cqw 2.4cqw; width: 62cqw; box-shadow: 0 .8cqw 3cqw rgba(0,0,0,.08); }
+.cmp .row { display: grid; grid-template-columns: 1.4fr .7fr 1.3fr; align-items: baseline; gap: 1.4cqw; font-size: 2.3cqw; }
+.cmp .row .k { font-family: var(--mono); font-size: 3cqw; font-weight: 500; }
+.cmp .bad .k { color: var(--cut); }
+.cmp .good .k { color: var(--g1); }
+/* v5.4 UX: the "Pause & Guess" card is centered in the stage by its overlay — .ov-question spans the whole stage
+   with 12px padding and flex-centers the card, so the storyboard's x/y can no longer push it off the frame. */
+.ov-question { inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; }
+/* while the auto-pause pins the card, ONLY the asked card (.live, set by the engine) paints above the other
+   checkpoint cards and catches the pointer (scroll a too-tall card, select text); every other card stays
+   click-through, exactly as before — before v5.5 the rule matched every .qcard, so the invisible (opacity-0)
+   later-DOM cards stacked on top of the pinned one and ate its clicks */
+.stage.asking .ov-question.live { z-index: 6; }
+.stage.asking .ov-question.live .qcard { pointer-events: auto; }
+/* v5.4 UX: the card can never be taller than the stage minus the overlay's 24px padding — it scrolls internally
+   (overflow-y) instead of clipping off the bottom edge; vertical spacing tightened a touch for 3-option cards */
+.qcard { background: var(--surface); border: 2px solid var(--ink); border-radius: 1.4cqw; padding: 1.3cqw 2cqw; width: 44cqw; display: grid; gap: .5cqw; max-height: calc(100% - 24px); overflow-y: auto; }
+.qcard .e { font-family: var(--mono); font-size: 1.7cqw; letter-spacing: .1em; text-transform: uppercase; color: var(--heavy); }
+.qcard .q { font-family: var(--display); font-size: 3.1cqw; font-weight: 700; line-height: 1.12; }
+.qcard .h { font-size: 1.8cqw; color: var(--muted); }
+.qbtns { display: none; gap: .8cqw; flex-wrap: wrap; }
+.stage.asking .ov-question.live .qbtns { display: flex; }
+.qbtns .btn { font-size: 1.8cqw; padding: .55cqw 1.2cqw; }
+.qans { color: var(--ink); font-size: 1.9cqw; }
+.qans:empty { display: none; }
+/* v5.4: after an answer the options fold away and Continue ▶ stands out — playback auto-resumes in 2.5 s */
+.qcard.answered .qbtns { display: none; }
+/* v5.4 UX: option buttons render in uniform neutral text before the guess — even if a storyboard label still
+   carried markup, nothing inside a .qbtns button may take the accent colour (the engine also escapes labels) */
+.qcard .qbtns .btn :is(b, strong, .red, .num) { color: inherit; font-weight: inherit; }
+.qrow { display: flex; gap: .9cqw; justify-content: flex-end; }
+.qcard.answered .qrow .qcont { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* v5.4 UX: crisp hover/focus on the checkpoint option & action buttons (Skip/Continue too, and the bench copy):
+   an ~11% accent-tinted background + accent border + 1px lift, 120ms — the vars swap, so both themes get it */
+.qbtns .btn, .qrow .btn, .bench-opts .btn { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease; }
+.qbtns .btn:hover, .qbtns .btn:focus-visible,
+.qrow .btn:hover, .qrow .btn:focus-visible,
+.bench-opts .btn:hover, .bench-opts .btn:focus-visible {
+  background: color-mix(in srgb, var(--g0) 11%, var(--surface));
+  border-color: var(--g0); color: var(--ink); cursor: pointer; transform: translateY(-1px);
+}
+/* v5.5 UX: correct/wrong styling appears only AFTER a click (the picked option, plus the right one when the
+   pick is wrong) — before that all options are neutral; the tinted background makes the highlight unmistakable
+   and these rules sit after the hover rules, so they win the equal-specificity tie */
+.qbtns .btn.good { border-color: var(--g1); color: var(--g1); background: color-mix(in srgb, var(--g1) 14%, var(--surface)); }
+.qbtns .btn.bad { border-color: var(--cut); color: var(--cut); background: color-mix(in srgb, var(--cut) 12%, var(--surface)); }
+.thumbs { display: flex; gap: 2cqw; }
+.thumb { background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: 1cqw; display: grid; gap: .4cqw; justify-items: center; width: 22cqw; position: relative; }
+.thumb svg { width: 100%; height: auto; display: block; }
+.thumb .c { font-family: var(--mono); font-size: 1.75cqw; font-weight: 500; white-space: nowrap; }
+.thumb.best { border: 2px solid var(--g1); }
+.thumb .ok { position: absolute; top: -1.6cqw; right: -1.2cqw; background: var(--g1); color: #fff; font-weight: 700; font-size: 1.7cqw; border-radius: 99px; padding: .3cqw 1cqw; }
+
+.counter { display: grid; justify-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: .9cqw 1.6cqw; min-width: 15cqw; }
+.counter .l, .balance .l { font-family: var(--mono); font-size: 1.6cqw; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.counter .v { font-family: var(--mono); font-size: 6.2cqw; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.counter.bad .v { color: var(--cut); }
+.counter.good .v { color: var(--g1); }
+.balance { display: grid; gap: .8cqw; background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: 1.2cqw 1.6cqw; width: 19cqw; }
+.bars { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.6cqw; height: 15cqw; align-items: end; }
+.bar { background: var(--g0); border-radius: .5cqw .5cqw 0 0; height: 0; display: flex; justify-content: center; align-items: flex-start; color: #fff; font-family: var(--mono); font-size: 2cqw; padding-top: .3cqw; }
+.bar.c1 { background: var(--g1); } .bar.c2 { background: var(--g2); } .bar.c3 { background: var(--g3); }
+.cap { position: absolute; left: -.6cqw; right: -.6cqw; height: 0; border-top: .3cqw dashed var(--cut); opacity: 0; }
+.cap span { position: absolute; right: 0; top: -2.6cqw; font-family: var(--mono); font-size: 1.5cqw; color: var(--cut); }
+.verdict { font-weight: 700; font-size: 1.9cqw; min-height: 1.2em; }
+.verdict.no { color: var(--cut); }
+.verdict.yes { color: var(--g1); }
+.banner { position: absolute; left: 2cqw; top: 2cqw; display: none; gap: 1cqw; align-items: center; pointer-events: auto; font-size: 1.9cqw; }
+.stage.free .banner { display: flex; }
+.banner b { font-family: var(--display); font-size: 2.6cqw; }
+
+/* svg pieces */
+.node rect { transition: fill .45s, stroke .45s; }
+.g0 rect { fill: var(--g0); stroke: var(--g0); }
+.g1 rect { fill: var(--g1); stroke: var(--g1); }
+.g2 rect { fill: var(--g2); stroke: var(--g2); }
+.g3 rect { fill: var(--g3); stroke: var(--g3); }
+.nu rect { fill: var(--unplaced); stroke: var(--unplaced); }
+.ncell rect { fill: var(--surface); stroke: var(--copper); stroke-width: 3; }
+.node text { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 21px; text-anchor: middle; dominant-baseline: central; }
+.ncell text { fill: var(--ink); }
+.node { cursor: pointer; }
+.node:focus-visible rect { stroke: var(--ink); stroke-width: 4; }
+.main { stroke: var(--edge); stroke-linecap: round; transition: stroke .35s; }
+.wire { stroke: var(--copper); stroke-width: 2.2; stroke-linecap: round; }
+.edge.cut .main { stroke: var(--cut); stroke-dasharray: 10 7; }
+.edge.heavy .main { stroke: var(--heavy); }
+.edge.pulse .main { animation: lesson-pulse 1s ease-in-out 2; }
+@keyframes lesson-pulse { 50% { stroke-width: 12; } }
+.wl rect { fill: var(--stage); stroke: var(--line); transition: fill .3s, stroke .3s; }
+.wl text { fill: var(--ink); font-family: var(--mono); font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.edge.cut .wl rect { stroke: var(--cut); }
+.edge.flash .wl rect { fill: var(--mark); stroke: var(--heavy); }
+.chipbody { fill: none; stroke: var(--copper); stroke-width: 3; }
+.pin { fill: var(--copper); }
+.divider { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 8 8; }
+.tint0 { fill: var(--tint0); }
+.tint1 { fill: var(--tint1); }
+
+/* captions */
+.captions { padding: 14px 18px; border-top: 1px solid var(--line); min-height: 3.6em; font-size: 19px; line-height: 1.45; }
+.captions span { color: var(--unsaid); transition: color .15s; }
+.captions span.said { color: var(--said); }
+.player.nocc .captions { display: none; }
+
+/* transport */
+.transport { display: grid; grid-template-columns: auto 1fr auto; gap: 10px 14px; align-items: center; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.play { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); font-size: 18px; cursor: pointer; display: grid; place-items: center; }
+.scrub { display: grid; gap: 4px; min-width: 0; }
+.scrub input { width: 100%; accent-color: var(--g0); }
+.time { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.opts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button, .tbtn { font-family: var(--mono); font-size: 13px; padding: 6px 9px; border: 0; background: var(--surface); color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.tbtn { border: 1px solid var(--line); border-radius: 8px; }
+.tbtn[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+/* v5.6: questions toggle + volume cluster */
+.qbtn[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+.volbox { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; background: var(--surface); }
+.volbox .vbtn { border: 0; background: none; cursor: pointer; font-size: 14px; padding: 4px 2px; line-height: 1; }
+.volbox .vol { width: 90px; accent-color: var(--g0); }
+.volval { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--g0); outline-offset: 2px; }
+/* v5.8 (2026-12-15), mobile-responsive player (tested at 375–390 px width, 390x844 portrait):
+   the control bar reflows into a clean 2-row layout — the seek/scrub bar spans the FULL width on
+   top (with a 24px thumb so it is grabbable), the play button + grouped option controls sit below
+   with >= 40px tap targets; the volume cluster compacts (64px slider) and wraps cleanly — the
+   mute button and the GainNode boost chain are untouched. */
+@media (max-width: 640px) {
+  body { padding-block: 14px 32px; }
+  .wrap { gap: 14px; }
+  .transport { grid-template-columns: auto 1fr; grid-template-areas: "scrub scrub" "play opts"; row-gap: 10px; padding: 10px 12px 12px; }
+  .transport .play { grid-area: play; width: 44px; height: 44px; }
+  .scrub { grid-area: scrub; }
+  /* larger, easier-to-grab scrub thumb on touch screens */
+  .scrub input { -webkit-appearance: none; appearance: none; height: 30px; background: transparent; cursor: pointer; }
+  .scrub input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+  .scrub input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: var(--g0); border: 2px solid var(--surface); }
+  .scrub input::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+  .scrub input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--g0); border: 2px solid var(--surface); }
+  .opts { grid-area: opts; justify-content: flex-start; gap: 8px; }
+  .opts .seg button, .opts .tbtn, .opts .sbtn, .volbox .vbtn, .subsel select { min-width: 40px; min-height: 40px; padding: 8px 12px; font-size: 14px; }
+  .subsel { font-size: 14px; }
+  /* compact volume cluster: mute + a 64px slider + value wrap cleanly instead of overflowing;
+     the slider still drives the same log curve / GainNode boost (engine untouched) */
+  .volbox { padding: 2px 6px; }
+  .volbox .vol { width: 64px; height: 30px; }
+  .captions { font-size: 16px; padding: 10px 12px; min-height: 3.2em; }
+  /* v5.8: Pause & Predict card on a phone — near full stage width, full-width tappable option
+     buttons (>= 44px tall), readable cqw-scaled text, and an internal scroll fallback so a tall
+     card never clips off the stage (the overlay keeps 8px padding, the card caps at 100% - 16px) */
+  .ov-question { padding: 8px; }
+  .qcard { width: 94cqw; max-height: calc(100% - 16px); padding: 3cqw 4cqw; gap: 1.6cqw; border-radius: 4cqw; }
+  .qcard .e { font-size: 3cqw; }
+  .qcard .q { font-size: 5.4cqw; }
+  .qcard .h, .qcard .qans { font-size: 3.6cqw; }
+  .qbtns { flex-direction: column; gap: 1.6cqw; }
+  .qbtns .btn { width: 100%; min-height: 44px; font-size: 4.2cqw; padding: 2cqw 3cqw; border-radius: 3cqw; }
+  .qrow { gap: 2cqw; }
+  .qrow .btn { flex: 1; min-height: 44px; font-size: 4.2cqw; padding: 2cqw 3cqw; border-radius: 3cqw; }
+}
+
+/* chapters + bench */
+.chapters { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chapters button { width: 100%; display: grid; grid-template-columns: 4.5em 1fr; gap: 10px; text-align: left; background: none; border: 0; border-left: 3px solid var(--line); padding: 6px 12px; font: inherit; color: var(--muted); cursor: pointer; }
+.chapters button .ts { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.chapters button[aria-current="true"] { border-left-color: var(--g0); color: var(--ink); font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; align-items: start; }
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+h2 { font-family: var(--display); font-size: 24px; margin: 0 0 8px; }
+.bench { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 14px; min-width: 0; }
+.bench.pulse { animation: lesson-benchin 1.2s ease 2; }
+@keyframes lesson-benchin { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--g0) 35%, transparent); } }
+.bench p { margin: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { font: 600 15px var(--body); padding: 8px 14px; border-radius: 9px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--ink); color: var(--bg); }
+.seedbox { width: 5.5em; font: 500 15px var(--mono); padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.feedback { border-left: 3px solid var(--g1); padding: 4px 0 4px 12px; }
+.feedback:empty { display: none; }
+.readout { font-family: var(--mono); font-size: 14.5px; background: var(--bg); border-radius: 8px; padding: 10px 12px; font-variant-numeric: tabular-nums; }
+.note { font-size: 14px; color: var(--muted); max-width: 70ch; }
+.ok { color: var(--g1); font-weight: 700; } .no { color: var(--cut); font-weight: 700; }
+.norec .node rect, .norec .main, .norec .wl rect { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .node rect, .main, .wl rect, .captions span { transition: none !important; }
+  .edge.pulse .main, .bench.pulse { animation: none; }
+}
+
+/* ---------- floorplan scene (B*-tree + floor of blocks) ----------
+   Block colours come from the lab (one fixed colour per block id, the course's paper palette) and are set inline.
+   Tree links: left child = solid ("next door"), right child = dashed ("upstairs"). The skyline is amber. */
+:root { --sky: #d97706; --waste: rgba(220, 38, 38, 0.10); --over: rgba(220, 38, 38, 0.13); --gridline: #e3e8e4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sky: #fbbf24; --waste: rgba(248, 113, 113, 0.14); --over: rgba(248, 113, 113, 0.16); --gridline: #1f2a26; } }
+:root[data-theme="dark"] { --sky: #fbbf24; --waste: rgba(248, 113, 113, 0.14); --over: rgba(248, 113, 113, 0.16); --gridline: #1f2a26; }
+.fp-gridlines line { stroke: var(--gridline); stroke-width: 1; }
+.fp-outline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 9 6; opacity: .55; }
+.fp-outline-lab { font-family: var(--mono); font-size: 14px; fill: var(--muted); text-anchor: end; }
+.fp-floorline { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.fp-axis text { font-family: var(--mono); font-size: 12.5px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.fp-axis .fp-axis-y { text-anchor: end; }
+.fp-overzone { fill: url(#fp-over); stroke: none; transition: opacity .3s; }
+.fp-over-line { stroke: var(--cut); stroke-width: 2.4; opacity: .55; }
+.fp-hatch-bg { fill: var(--waste); }
+.fp-hatch-line { stroke: var(--cut); stroke-width: 2; opacity: .35; }
+.fp-waste { fill: url(#fp-hatch); }
+.fpb rect { stroke-width: 2; fill-opacity: .92; }
+.fpb .fp-bid { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 21px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.fpb .fp-dim { fill: #fff; font-family: var(--mono); font-size: 12.5px; text-anchor: middle; dominant-baseline: central; opacity: .9; pointer-events: none; }
+.fpb.out rect { stroke: var(--cut); stroke-width: 4; stroke-dasharray: 7 4; }
+.fpb.hl rect, .fpn.hl circle:not(.fp-ring) { stroke: var(--ink); stroke-width: 4; }
+.fp-sky { fill: none; stroke: var(--sky); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.fp-bbox { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 10 6; }
+.fp-bboxlab rect { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.fp-bboxlab text { font-family: var(--mono); font-size: 15px; font-weight: 500; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.fp-coords circle { fill: var(--ink); }
+.fp-coords text { font-family: var(--mono); font-size: 13px; font-weight: 500; fill: var(--ink); paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.fp-edge { stroke: var(--edge); stroke-width: 3; stroke-linecap: round; }
+.fp-edge.right { stroke-dasharray: 8 6; }
+.fpn circle { stroke-width: 3; }
+.fpn .fp-ring { fill: none; stroke: var(--ink); stroke-width: 3; opacity: 0; }
+.fpn.hl .fp-ring { opacity: 1; }
+.fpn text { font-family: var(--body); font-weight: 700; font-size: 20px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.fpk { cursor: pointer; }
+.fpk:focus-visible { outline: none; }
+.fpk:focus-visible rect, .fpk:focus-visible circle:not(.fp-ring) { stroke: var(--ink); stroke-width: 4; }
+.fp-badges circle { fill: var(--ink); }
+.fp-badges text { fill: var(--bg); font-family: var(--mono); font-size: 12.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.fp-link rect { fill: var(--surface); stroke: var(--line); }
+.fp-link text { font-family: var(--body); font-size: 13px; font-weight: 600; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.fp-legal { font-family: var(--body); font-weight: 700; font-size: 1.9cqw; background: var(--surface); border: 2px solid var(--line); border-radius: .9cqw; padding: .4cqw 1.1cqw; white-space: nowrap; }
+.fp-legal.yes { color: var(--g1); border-color: var(--g1); }
+.fp-legal.no { color: var(--cut); border-color: var(--cut); }
+.fp-counter { min-width: 17cqw; }
+.fp-thumb svg { max-height: 16cqw; }
+.fp-ops .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.norec .fp-overzone { transition: none !important; }
+
+/* ---------- placement scene (v5) ---------- */
+.pl-chip { fill: var(--tint0); stroke: none; }
+.pl-gridlines line { stroke: var(--line); stroke-width: 1; opacity: .55; }
+/* v5.1 heat grid: the GCell lattice and one tile per GCell, painted from the deposit replay */
+.pl-glines line { stroke: var(--heavy); stroke-width: 1.4; stroke-dasharray: 6 4; opacity: .6; }
+.pl-tile { stroke: none; }
+.pl-tilering { fill: none; stroke: var(--ink); stroke-width: 3; opacity: 0; }
+.pl-tilering.hl { opacity: 1; }
+.pl-wall { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 10 6; opacity: .5; transition: stroke .15s, opacity .15s; }
+.pl-wall.hit { stroke: var(--cut); opacity: 1; }
+.pl-axis text { font-family: var(--mono); font-size: 12px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.pl-axis .pl-axis-y { text-anchor: end; }
+.pl-net rect { fill: var(--edge); fill-opacity: .05; stroke: var(--edge); stroke-width: 1.6; }
+.pl-net line { stroke: var(--copper); stroke-width: 2.4; stroke-linecap: round; opacity: .8; }
+.pl-net text { font-family: var(--mono); font-size: 13px; font-weight: 500; fill: var(--ink); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pl-net.hot rect { stroke: var(--heavy); stroke-width: 2.6; fill: var(--heavy); fill-opacity: .08; }
+.pl-trial { fill: none; stroke: var(--heavy); stroke-width: 2; stroke-dasharray: 6 5; }
+.plk { cursor: grab; outline: none; touch-action: none; }
+.plk rect { stroke: var(--surface); stroke-width: 1.5; }
+.plk text, .pl-ghost text { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 16px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.plk .pl-ring { fill: none; stroke: var(--ink); stroke-width: 2.5; opacity: 0; }
+.plk.hl .pl-ring, .plk:focus-visible .pl-ring { opacity: 1; }
+.plk.pad rect:not(.pl-ring) { stroke: var(--ink); stroke-width: 2.5; }
+.pl-ghost rect { fill: var(--heavy); fill-opacity: .35; stroke: var(--heavy); stroke-width: 2; stroke-dasharray: 5 4; }
+.pl-ghost.bad rect { fill: var(--cut); stroke: var(--cut); }
+.pl-ghost text { fill: var(--ink); }
+.pl-bestpos rect { fill: none; stroke-width: 2.2; stroke-dasharray: 4 4; }
+.pl-thermo .tube { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.pl-thermo text { font-family: var(--mono); font-size: 13px; fill: var(--muted); text-anchor: middle; }
+.pl-thermo text.v { font-size: 14px; font-weight: 500; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.pl-card text { font-family: var(--body); font-size: 18px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.pl-card .delta { font-family: var(--mono); font-size: 21px; font-weight: 500; }
+.pl-card .delta.worse, .pl-card .verdict.no { fill: var(--cut); }
+.pl-card .delta.better, .pl-card .verdict.yes { fill: var(--g1); }
+.pl-card .delta.free, .pl-card .verdict.free { fill: var(--muted); }
+.pl-card .verdict { font-weight: 700; font-size: 22px; text-anchor: end; }
+.pl-dice .track { fill: var(--line); fill-opacity: .55; stroke: var(--edge); stroke-width: 1.2; }
+.pl-dice .pfill { fill: var(--g1); opacity: .75; }
+.pl-dice .pfill.sure { opacity: .3; }
+.pl-dice text { font-family: var(--body); font-size: 15.5px; fill: var(--muted); }
+.pl-dice text.u { font-family: var(--mono); font-size: 13.5px; text-anchor: middle; fill: var(--ink); }
+.pl-dice .marker line { stroke: var(--ink); stroke-width: 2.5; }
+.pl-dice .marker circle { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+.pl-dice .marker.yes circle { fill: var(--g1); } .pl-dice .marker.no circle { fill: var(--cut); }
+.pl-tally text { font-family: var(--body); font-size: 17px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; white-space: pre; }
+.pl-tally text.kinds { font-size: 15px; font-weight: 400; fill: var(--muted); }
+.pl-chart .axis, .pl-spread .axis { stroke: var(--edge); stroke-width: 1.5; }
+.pl-chart .cur { fill: none; stroke: var(--g0); stroke-width: 2.4; stroke-linejoin: round; }
+.pl-chart .best { fill: none; stroke: var(--g1); stroke-width: 2; stroke-dasharray: 5 4; }
+.pl-chart .dot { fill: var(--g0); stroke: var(--surface); stroke-width: 2; }
+.pl-chart .startline { stroke: var(--edge); stroke-width: 1; stroke-dasharray: 3 5; }
+.pl-chart text, .pl-spread text { font-family: var(--mono); font-size: 12.5px; fill: var(--muted); }
+.pl-chart .tick { text-anchor: end; dominant-baseline: central; }
+.pl-chart .tick.x, .pl-spread .tick.x { text-anchor: start; dominant-baseline: auto; }
+.pl-chart .tick.x.end { text-anchor: end; } .pl-spread .tick.x.mid { text-anchor: middle; }
+.pl-chart .lab.start { text-anchor: end; }
+.pl-chart .lab.bestl { fill: var(--g1); font-weight: 500; }
+.pl-spread .d { fill: var(--edge); }
+.pl-spread .d.hot { fill: var(--heavy); stroke: var(--surface); stroke-width: 1.5; }
+.pl-spread .median { stroke: var(--g0); stroke-width: 2; stroke-dasharray: 5 4; }
+.pl-spread .lab.med { fill: var(--g0); }
+.pl-spread .lab.hot { fill: var(--heavy); font-weight: 500; font-size: 13.5px; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pl-spread .lab.endl { text-anchor: end; }
+.pl-spread .lead { stroke: var(--heavy); stroke-width: 1.2; }
+.pl-spread .scap { font-family: var(--body); font-size: 15px; fill: var(--ink); }
+.pl-counter { min-width: 17cqw; }
+.pl-ops label { display: inline-flex; gap: 6px; align-items: center; font-size: 14.5px; }
+.pl-seed { width: 5.5em; font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.pl-thumb svg { width: 11cqw; }
+.pl-piles rect { fill: none; stroke: var(--cut); stroke-width: 3; }
+.pl-piles circle { fill: var(--cut); stroke: var(--surface); stroke-width: 2; }
+.pl-piles text { fill: #fff; font-family: var(--mono); font-weight: 500; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+.pl-land .ground { fill: var(--tint1); stroke: none; }
+.pl-land .line { fill: none; stroke: var(--g1); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pl-land .ball { fill: var(--heavy); stroke: var(--surface); stroke-width: 2.5; }
+.pl-land .lab { font-family: var(--body); font-size: 15.5px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+
+/* ---------- inside the all-parts player ---------- */
+html.embedded body { background: transparent; padding: 0; margin: 0; }
+html.embedded .wrap { padding: 14px 16px 6px; }   /* v5.4: clean padding when framed by the player (was 0) */
+/* v5.4: the part-title header is a surface card in BOTH themes, so dark mode keeps a readable heading on a
+   dark surface instead of pale text on the transparent (white-default) canvas */
+html.embedded .wrap > header { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+html.embedded .wrap > header .eyebrow { display: none; }
+html.embedded .wrap > header h1 { font-size: clamp(20px, 2.6vw, 28px); margin-top: 0; }
+
+/* ---------- subtitles menu ---------- */
+.subsel { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.subsel select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; }
+.captions:lang(zh) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; letter-spacing: .02em; }
+
+/* ---------- sounds button ---------- */
+.sbtn { font-family: var(--mono); font-size: 13px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.sbtn[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.sbtn[aria-pressed="false"] { color: var(--muted); }
+.opts { flex-wrap: wrap; }
+
+/* ---------- v5.7 routing scene (detailed-routing labs: track grid, blockages, pins, access points) ---------- */
+.rt-chip { fill: color-mix(in srgb, var(--stage) 82%, transparent); stroke: var(--copper); stroke-width: 3; }
+.rt-line { stroke: var(--line); stroke-width: 1; opacity: .8; }
+.rt-dot { fill: var(--edge); opacity: .55; }
+.rt-block { fill: color-mix(in srgb, var(--cut) 26%, var(--stage)); stroke: var(--cut); stroke-width: 2.4; stroke-dasharray: 8 5; }
+.rt-block.on { fill: color-mix(in srgb, var(--cut) 45%, var(--stage)); stroke-width: 3.4; }
+.rt-block.bad { fill: color-mix(in srgb, var(--cut) 60%, var(--stage)); }
+.rt-pin { cursor: pointer; }
+.rt-pin .rt-pinbody { fill: var(--g0); stroke: var(--ink); stroke-width: 2; }
+.rt-pin.sel .rt-pinbody { fill: var(--g2); stroke-width: 3.4; }
+.rt-pin .rt-pinlabel { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 17px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.rt-accbox { fill: var(--g1); stroke: var(--ink); stroke-width: 1.6; }
+.rt-accbox.blocked { fill: var(--cut); }
+.rt-acclabel { fill: var(--ink); font-family: var(--mono); font-size: 15px; font-weight: 500; }
+.rt-arrowline { stroke: var(--heavy); stroke-width: 3; }
+.rt-arrowhead { fill: var(--heavy); }
+.rt-arrow.hot .rt-arrowline { stroke: var(--cut); stroke-width: 5; }
+.rt-arrow.hot .rt-arrowhead { fill: var(--cut); }
+.rt-ring { stroke: var(--g2); }
+.rt-react.ok { stroke: var(--g1); }
+.rt-react.bad { stroke: var(--cut); }
+.rt-react.okfill { fill: var(--g1); stroke: none; }
+.rt-react.badfill { fill: var(--cut); stroke: none; }
+
+/* ---------- v5.9 pattern scene (DRC-style layout pattern matching: layers, rules, markers) ----------
+   Layer fills come from the lab (the course core's palette: M1 #2a6f97, M2 #bc4749, VIA #6a994e), set as
+   presentation attributes in the engine, so the CSS classes below only add strokes and effects. */
+.pt-chip { fill: color-mix(in srgb, var(--stage) 82%, transparent); stroke: var(--copper); stroke-width: 3; }
+.pt-grid line { stroke: var(--line); stroke-width: 1; opacity: .5; }
+.pt-shape { cursor: pointer; }
+.pt-shape rect { fill-opacity: .85; stroke-width: 2; }
+.pt-shape text { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 17px; text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: rgba(0, 0, 0, .25); stroke-width: 3px; }
+.pt-shape.hl rect { stroke: var(--ink); stroke-width: 4; fill-opacity: 1; }
+.pt-shape:focus-visible { outline: none; }
+.pt-shape:focus-visible rect { stroke: var(--ink); stroke-width: 4; }
+.pt-shape rect.bad { stroke: var(--cut); stroke-width: 4; }
+.pt-edge { stroke: var(--heavy); stroke-width: 5; stroke-linecap: round; opacity: 0; pointer-events: none; }
+.pt-medge { stroke: var(--heavy); stroke-width: 5; stroke-linecap: round; }
+.pt-marrow { stroke: var(--ink); stroke-width: 2.5; }
+.pt-mhead { fill: var(--ink); }
+.pt-mval { font-family: var(--mono); font-size: 15px; font-weight: 500; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pt-note { font-family: var(--body); font-size: 14px; font-weight: 600; fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pt-badge rect { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.pt-badge text { font-family: var(--mono); font-size: 13px; font-weight: 500; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.pt-badge.ok rect { stroke: var(--g1); fill: color-mix(in srgb, var(--g1) 14%, var(--surface)); }
+.pt-badge.ok text { fill: var(--g1); font-weight: 700; }
+.pt-badge.no rect { stroke: var(--cut); fill: color-mix(in srgb, var(--cut) 12%, var(--surface)); }
+.pt-badge.no text { fill: var(--cut); font-weight: 700; }
+.pt-marker .pt-badge rect { fill: var(--cut); stroke: var(--cut); }
+.pt-marker .pt-badge text { fill: #fff; font-weight: 700; }
+.pt-marker.ok .pt-badge rect { fill: var(--g1); stroke: var(--g1); }
+.pt-mpole { stroke: var(--cut); stroke-width: 2.5; }
+.pt-marker.ok .pt-mpole { stroke: var(--g1); }
+.pt-react { fill: none; stroke-width: 5; }
+.pt-react.ok { stroke: var(--g1); }
+.pt-react.bad { stroke: var(--cut); }
+.pt-modes .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+</style>
+</head>
+<body>
+<div id="lesson-root"></div>
+<audio id="lesson-audio" preload="metadata" src="lesson-zh.m4a"></audio>
+<script src="../lesson-engine.js"></script>
+<script>
+LessonEngine.mount({"sb": {"scene": "pattern", "pageTitle": {"en": "Lab 04 · Part 4 — Per-layer limits and the marker", "fr": "Lab 04 · partie 4 — Les limites par couche et le marqueur", "zh": "实验 04 · 第 4 部分 — 各层限制与标记"}, "eyebrow": {"en": "learn_pattern_matching · Lab 04 · animated lesson", "fr": "learn_pattern_matching · Lab 04 · leçon animée", "zh": "learn_pattern_matching · 实验 04 · 动画课程"}, "title": {"en": "Per-layer limits and the marker", "fr": "Les limites par couche et le marqueur", "zh": "各层限制与标记"}, "lede": {"en": "No — the thin of A is four, over three. This part looks at the limit itself: each shape is judged by its own layer's limit, a layer without a rule is skipped, and the matcher records one marker per breaking shape. Watch the single marker appear on D, then answer the pause-and-guess card.", "fr": "Non — le thin de A est quatre, au-dessus de trois. Cette partie regarde la limite elle-même : chaque forme est jugée par la limite de sa propre couche, une couche sans règle est ignorée, et le matcher enregistre un marqueur par forme en infraction. Regardez l'unique marqueur apparaître sur D, puis répondez à la carte pause-et-devinez.", "zh": "不——A 的 thin 是 4，大于 3。本部分仔细看限制本身：每个图形都按自己所在层的限制判定，没有规则的层会被跳过，匹配器为每个违规图形记录一条标记。观看唯一的标记出现在 D 上，然后回答“暂停猜一猜”卡片。"}, "anchors": {"no17": {"slide": 17, "en": "No#0", "fr": "Non#0", "zh": "不#0"}, "nomarker17": {"slide": 17, "en": "marker#0", "fr": "marqueur#0", "zh": "标记#0"}, "limit17": {"slide": 17, "en": "limit#0", "fr": "limite#0", "zh": "限制#0"}, "sits18": {"slide": 18, "en": "sits", "fr": "sur#0", "zh": "在#0"}, "limit18": {"slide": 18, "en": "limit#0", "fr": "limite#0", "zh": "限制#0"}, "identical19": {"slide": 19, "en": "identical", "fr": "identiques", "zh": "相同#0"}, "passes19": {"slide": 19, "en": "passes", "fr": "conforme#0", "zh": "通过#0"}, "fails19": {"slide": 19, "en": "fails", "fr": "échoue", "zh": "违规"}, "some20": {"slide": 20, "en": "Some", "fr": "Certaines", "zh": "有些"}, "skipped20": {"slide": 20, "en": "skipped", "fr": "ignorée", "zh": "跳过"}, "chip20": {"slide": 20, "en": "chip", "fr": "puce", "zh": "芯片"}, "matcher21": {"slide": 21, "en": "matcher", "fr": "matcher", "zh": "匹配器"}, "space21": {"slide": 21, "en": "space", "fr": "espace", "zh": "间距"}, "type21": {"slide": 21, "en": "type", "fr": "type", "zh": "类型"}, "layer21": {"slide": 21, "en": "layer", "fr": "couche", "zh": "层#0"}, "single21": {"slide": 21, "en": "single", "fr": "unique", "zh": "一个#0"}, "thin21": {"slide": 21, "en": "thin", "fr": "thin", "zh": "thin"}, "limit21": {"slide": 21, "en": "limit", "fr": "limite", "zh": "限制#0"}, "order22": {"slide": 22, "en": "order", "fr": "ordre", "zh": "顺序"}, "marker22": {"slide": 22, "en": "marker#0", "fr": "marqueur#0", "zh": "标记#0"}, "names22": {"slide": 22, "en": "names", "fr": "nomme", "zh": "注明#0"}, "raise23": {"slide": 23, "en": "raise", "fr": "Augmentez", "zh": "提高"}, "pause23": {"slide": 23, "en": "Pause", "fr": "Pause", "zh": "暂停"}}, "pattern": {"chip": {"x0": 0, "y0": 0, "x1": 24, "y1": 16}, "layers": ["M1", "M2", "VIA"], "colors": {"M1": "#2a6f97", "M2": "#bc4749", "VIA": "#6a994e"}, "shapes": [{"id": "A", "layer": "M1", "x0": 2, "y0": 2, "x1": 10, "y1": 6}, {"id": "B", "layer": "M1", "x0": 11, "y0": 2, "x1": 15, "y1": 5}, {"id": "D", "layer": "M1", "x0": 18, "y0": 2, "x1": 19, "y1": 8}, {"id": "C", "layer": "M2", "x0": 4, "y0": 8, "x1": 14, "y1": 12}, {"id": "V", "layer": "VIA", "x0": 5, "y0": 3, "x1": 7, "y1": 5}], "rules": {"min_width": {"M1": 3, "M2": 3, "VIA": 2}}, "markers": [{"type": "width", "layer": "M1", "shapes": ["D"], "value": 1, "limit": 3}], "measurements": [{"type": "width", "shapes": ["A"], "value": 4, "limit": 3, "w": 8, "h": 4, "thin": 4, "verdict": "pass"}, {"type": "width", "shapes": ["B"], "value": 3, "limit": 3, "w": 4, "h": 3, "thin": 3, "verdict": "pass"}, {"type": "width", "shapes": ["D"], "value": 1, "limit": 3, "w": 1, "h": 6, "thin": 1, "verdict": "violation"}, {"type": "width", "shapes": ["C"], "value": 4, "limit": 3, "w": 10, "h": 4, "thin": 4, "verdict": "pass"}, {"type": "width", "shapes": ["V"], "value": 2, "limit": 2, "w": 2, "h": 2, "thin": 2, "verdict": "pass"}]}, "initial": {"camera": "A", "focus": "M1", "markers": 0, "hl": ["A"], "width": "A"}, "timeline": [{"at": "@limit17-0.4", "dim": 0.25, "focus": "all", "width": "none", "hl": []}, {"at": "@limit17+2.6", "dim": 1, "camera": "chip"}, {"at": "@sits18", "camera": "C", "focus": "M2", "width": "C"}, {"at": "@identical19", "camera": "chip", "focus": "all", "width": "none"}, {"at": "@matcher21", "focus": "M1", "width": "D"}, {"at": "slide:22", "camera": "D"}, {"at": "@marker22", "markers": 1}, {"at": "@raise23", "camera": "chip", "width": "none", "hl": ["A", "B", "D"]}, {"at": "@pause23-0.4", "dim": 0.25, "hl": []}], "show": [{"show": "counter", "from": "@marker22", "to": "end"}, {"show": "highlight", "from": "@raise23", "to": "@pause23-0.4", "ids": ["A", "B", "D"]}], "widgets": {"counter": {"x": 3, "y": 78}}, "overlays": [{"from": "@no17", "to": "@limit17", "x": 3, "y": 4, "type": "headline", "text": {"en": "No: A **passes**", "fr": "Non : A est **conforme**", "zh": "不：A **通过**"}}, {"from": "@nomarker17", "to": "@limit17", "x": 3, "y": 80, "type": "tag", "text": {"en": "no marker for A", "fr": "aucun marqueur pour A", "zh": "A 没有标记"}}, {"from": "@limit17", "to": "@limit17+2.6", "type": "question", "q": 0}, {"from": "@sits18+1.4", "to": "slide:19", "x": 3, "y": 4, "type": "headline", "text": {"en": "Your own layer's **limit**", "fr": "La limite de **votre propre couche**", "zh": "自己所在层的**限制**"}}, {"from": "@limit18", "to": "slide:19", "x": 3, "y": 80, "type": "tag", "text": {"en": "M2 limit: three", "fr": "limite M2 : trois", "zh": "M2 限制：3"}}, {"from": "@identical19+1.4", "to": "slide:20", "x": 3, "y": 4, "type": "headline", "text": {"en": "Same shape, two **verdicts**", "fr": "Même forme, deux **verdicts**", "zh": "同一图形，两种**判定**"}}, {"from": "@passes19", "to": "slide:20", "x": 66, "y": 3, "type": "tags", "items": [{"at": "@passes19", "text": {"en": "4 × 4 on M1, limit three: pass", "fr": "4 × 4 sur M1, limite trois : conforme", "zh": "4×4 在 M1，限制 3：通过"}}, {"at": "@fails19", "text": {"en": "4 × 4 on M2, limit five: fail", "fr": "4 × 4 sur M2, limite cinq : échoué", "zh": "4×4 在 M2，限制 5：违规"}}]}, {"from": "@some20", "to": "slide:21", "x": 3, "y": 4, "type": "headline", "text": {"en": "No rule, no **marker**", "fr": "Pas de règle, pas de **marqueur**", "zh": "无规则，无**标记**"}}, {"from": "@skipped20", "to": "slide:21", "x": 66, "y": 3, "type": "tags", "items": [{"at": "@skipped20", "text": {"en": "layer without a rule: skipped", "fr": "couche sans règle : ignorée", "zh": "无规则的层：跳过"}}, {"at": "@chip20", "text": {"en": "our chip: every layer has a rule", "fr": "notre puce : chaque couche a une règle", "zh": "我们的芯片：每层都有规则"}}]}, {"from": "@matcher21", "to": "slide:22", "x": 3, "y": 4, "type": "headline", "text": {"en": "The **marker**", "fr": "Le **marqueur**", "zh": "**标记**"}, "sub": {"en": "{same schema as the Lab 03 space markers@space21}", "fr": "{le même schéma que les marqueurs d'espace du Lab 03@space21}", "zh": "{与第 03 实验的间距标记相同的格式@space21}"}}, {"from": "@type21", "to": "slide:22", "x": 62, "y": 3, "type": "vocab", "items": [{"k": {"en": "Type", "fr": "Type", "zh": "类型"}, "text": {"en": "width", "fr": "width", "zh": "宽度"}, "at": "@type21"}, {"k": {"en": "Layer", "fr": "Couche", "zh": "层"}, "text": {"en": "M1", "fr": "M1", "zh": "M1"}, "at": "@layer21"}, {"k": {"en": "Shape", "fr": "Forme", "zh": "图形"}, "text": {"en": "the single shape", "fr": "la forme unique", "zh": "那一个图形"}, "at": "@single21"}, {"k": {"en": "Value", "fr": "Valeur", "zh": "值"}, "text": {"en": "the thin", "fr": "le thin", "zh": "thin"}, "at": "@thin21"}, {"k": {"en": "Limit", "fr": "Limite", "zh": "限制"}, "text": {"en": "the limit", "fr": "la limite", "zh": "限制"}, "at": "@limit21"}]}, {"from": "@order22", "to": "slide:23", "x": 3, "y": 4, "type": "headline", "text": {"en": "**One** marker on this chip", "fr": "**Un** marqueur sur cette puce", "zh": "这块芯片上**一条**标记"}, "sub": {"en": "{D, thin one, limit three@names22}", "fr": "{D, thin un, limite trois@names22}", "zh": "{D，thin 为 1，限制为 3@names22}"}}, {"from": "@order22", "to": "slide:23", "x": 66, "y": 3, "type": "tag", "text": {"en": "input order", "fr": "ordre d'entrée", "zh": "输入顺序"}}, {"from": "@pause23", "to": "slide:23:end+0.3", "x": 0, "y": 4, "type": "bigq", "text": {"en": "Limit five: how many **markers**?", "fr": "Limite cinq : combien de **marqueurs** ?", "zh": "限制为 5：多少条**标记**？"}}, {"from": "slide:23:end+0.3", "to": "end", "type": "question"}], "questions": [{"at": "@limit17", "text": {"en": "A shape on M2 is measured. **Which limit** judges it?", "fr": "Une forme sur M2 est mesurée. **Quelle limite** la juge ?", "zh": "测量一个 M2 层上的图形。**哪条限制**判定它？"}, "hint": {"en": "The shape's width, height and thin are already measured.", "fr": "La largeur, la hauteur et le thin de la forme sont déjà mesurés.", "zh": "这个图形的宽度、高度和 thin 已经测量过了。"}, "options": [{"label": {"en": "M2's own limit", "fr": "La limite de M2", "zh": "M2 自己的限制"}, "reply": {"en": "Right. Each shape uses its own layer's limit.", "fr": "Exact. Chaque forme utilise la limite de sa propre couche.", "zh": "对。每个图形都使用自己所在层的限制。"}, "correct": true, "reaction": {"anim": {"kind": "pulse", "target": "C"}}}, {"label": {"en": "M1's limit", "fr": "La limite de M1", "zh": "M1 的限制"}, "reply": {"en": "No. Never another layer's limit.", "fr": "Non. Jamais la limite d'une autre couche.", "zh": "不对。永远不会用另一层的限制。"}, "reaction": {"anim": {"kind": "shake", "target": "C"}}}, {"label": {"en": "The smallest limit of all layers", "fr": "La plus petite limite de toutes les couches", "zh": "所有层中最小的限制"}, "reply": {"en": "No. Only the shape's own layer decides.", "fr": "Non. Seule la couche de la forme décide.", "zh": "不对。只有图形自己所在的层决定。"}, "reaction": {"anim": {"kind": "shake", "target": "C"}}}]}], "question": {"at": "slide:23:end+0.3", "text": {"en": "At a limit of **five**, how many markers does M1 get?", "fr": "À une limite de **cinq**, combien de marqueurs M1 obtient-elle ?", "zh": "限制为 **5** 时，M1 会得到多少条标记？"}, "hint": {"en": "The M1 shapes are A, B and D, with thins four, three and one.", "fr": "Les formes M1 sont A, B et D, avec des thins quatre, trois et un.", "zh": "M1 的图形是 A、B 和 D，thin 分别为 4、3 和 1。"}, "options": [{"label": {"en": "One", "fr": "Un", "zh": "1"}, "reply": {"en": "No. Four, three and one are all under five.", "fr": "Non. Quatre, trois et un sont tous sous cinq.", "zh": "不对。4、3 和 1 都小于 5。"}}, {"label": {"en": "Two", "fr": "Deux", "zh": "2"}, "reply": {"en": "No. All three thins are under five.", "fr": "Non. Les trois thins sont sous cinq.", "zh": "不对。三个 thin 都小于 5。"}}, {"label": {"en": "Three", "fr": "Trois", "zh": "3"}, "reply": {"en": "Right. A, B and D all break at five. Part 5 counts them.", "fr": "Exact. A, B et D enfreignent tous à cinq. La partie 5 les compte.", "zh": "对。A、B 和 D 在限制 5 下都违规。第 5 部分会数它们。"}, "correct": true, "reaction": {"anim": {"kind": "pulse", "target": "D"}}}]}, "chapters": [{"at": "start", "title": {"en": "The answer", "fr": "La réponse", "zh": "答案"}}, {"at": "slide:18", "title": {"en": "Own layer's limit", "fr": "La limite de sa propre couche", "zh": "自己所在层的限制"}}, {"at": "slide:21", "title": {"en": "The marker", "fr": "Le marqueur", "zh": "标记"}}, {"at": "slide:22", "title": {"en": "One marker", "fr": "Un marqueur", "zh": "一条标记"}}], "claims": [{"width": "A", "value": 4, "limit": 3}, {"width": "C", "value": 4, "limit": 3}, {"width": "D", "value": 1, "limit": 3}, {"markers": 1}], "pausing": {"tail": 3.0}, "note": {"en": "Slides 17-23 of module01-05-single-layer-region. Data: examples/width_check.py --json on the canonical tiny_patterns.json (saved as lessons/part-4/width-check.json); the engine recomputes every marker from the shapes and rules. Width-only part (CURRICULUM_MAP Lab 04): no gap key, no space claims, no Lab 03 widget; the Lab 03 marker-schema reference is one sentence (slide 21). Deviations from LESSON_PLANS.md are listed in lessons/part-4/README.md.", "fr": "Diapositives 17-23 de module01-05-single-layer-region. Données : examples/width_check.py --json sur le tiny_patterns.json canonique (copie : lessons/part-4/width-check.json) ; le moteur recalcule chaque marqueur à partir des formes et des règles. Partie largeur uniquement (CURRICULUM_MAP Lab 04) : pas de clé gap, pas de revendication d'espace, pas de widget du Lab 03 ; la référence au schéma de marqueur du Lab 03 tient en une phrase (diapositive 21). Les écarts par rapport à LESSON_PLANS.md sont listés dans lessons/part-4/README.md.", "zh": "module01-05-single-layer-region 的第 17-23 张幻灯片。数据：canonical tiny_patterns.json 上的 examples/width_check.py --json（副本：lessons/part-4/width-check.json）；引擎根据图形和规则重新计算每个标记。仅宽度部分（CURRICULUM_MAP Lab 04）：无 gap 键、无间距声明、无 Lab 03 的部件；Lab 03 标记格式的引用只有一句话（第 21 张）。相对 LESSON_PLANS.md 的偏差列在 lessons/part-4/README.md 中。"}}, "timing": {"lang": "zh", "slides": [17, 23], "source": "edge-tts", "voice": "zh-CN-YunxiNeural", "rate": "-4%", "words": "exact", "duration": 155.63, "sentences": [{"slide": 17, "text": "不。", "start": 0.102, "end": 0.506, "pause_after": 0.55, "words": [{"w": "不", "t": 0.102}]}, {"slide": 17, "text": "A 的 thin 是 4，而 4 大于 3。", "start": 2.524, "end": 5.245, "pause_after": 0.55, "words": [{"w": "A", "t": 2.524}, {"w": "的", "t": 2.811}, {"w": "thin", "t": 2.967}, {"w": "是", "t": 3.357}, {"w": "4", "t": 3.566}, {"w": "而", "t": 4.204}, {"w": "4 大于 3", "t": 4.412}]}, {"slide": 17, "text": "所以 A 通过。", "start": 6.818, "end": 8.224, "pause_after": 0.55, "words": [{"w": "所以", "t": 6.818}, {"w": "A", "t": 7.469}, {"w": "通过", "t": 7.704}]}, {"slide": 17, "text": "A 没有标记。", "start": 9.792, "end": 10.899, "pause_after": 0.55, "words": [{"w": "A", "t": 9.792}, {"w": "没有", "t": 10.118}, {"w": "标记", "t": 10.417}]}, {"slide": 17, "text": "现在让我们仔细看看限制本身。", "start": 12.478, "end": 15.238, "pause_after": 0.55, "words": [{"w": "现在", "t": 12.478}, {"w": "让", "t": 12.921}, {"w": "我们", "t": 13.012}, {"w": "仔细", "t": 13.246}, {"w": "看看", "t": 13.598}, {"w": "限制", "t": 14.262}, {"w": "本身", "t": 14.744}]}, {"slide": 17, "text": "每个图形都按自己所在层的限制判定。", "start": 16.82, "end": 19.906, "pause_after": 1.0, "words": [{"w": "每个", "t": 16.82}, {"w": "图形", "t": 17.185}, {"w": "都", "t": 17.914}, {"w": "按", "t": 18.07}, {"w": "自己", "t": 18.239}, {"w": "所在", "t": 18.513}, {"w": "层", "t": 18.877}, {"w": "的", "t": 19.034}, {"w": "限制", "t": 19.125}, {"w": "判定", "t": 19.476}]}, {"slide": 18, "text": "C 在 M2 层上。", "start": 21.924, "end": 23.513, "pause_after": 0.55, "words": [{"w": "C", "t": 21.924}, {"w": "在", "t": 22.224}, {"w": "M", "t": 22.497}, {"w": "2", "t": 22.796}, {"w": "层", "t": 23.005}, {"w": "上", "t": 23.213}]}, {"slide": 18, "text": "C 的 thin 是 4。", "start": 25.066, "end": 26.446, "pause_after": 0.55, "words": [{"w": "C", "t": 25.066}, {"w": "的", "t": 25.405}, {"w": "thin", "t": 25.561}, {"w": "是", "t": 25.951}, {"w": "4", "t": 26.16}]}, {"slide": 18, "text": "M2 层的限制是 3。", "start": 28.016, "end": 29.904, "pause_after": 0.55, "words": [{"w": "M", "t": 28.016}, {"w": "2", "t": 28.42}, {"w": "层", "t": 28.667}, {"w": "的", "t": 28.81}, {"w": "限制", "t": 28.901}, {"w": "是", "t": 29.383}, {"w": "3", "t": 29.54}]}, {"slide": 18, "text": "4 大于 3，所以 C 通过。", "start": 31.47, "end": 33.658, "pause_after": 0.55, "words": [{"w": "4 大于 3", "t": 31.47}, {"w": "所以", "t": 32.603}, {"w": "C", "t": 32.98}, {"w": "通过", "t": 33.254}]}, {"slide": 18, "text": "M2 的限制永远不会用于 M1 上的图形。", "start": 35.236, "end": 38.674, "pause_after": 1.0, "words": [{"w": "M", "t": 35.236}, {"w": "2", "t": 35.536}, {"w": "的", "t": 35.679}, {"w": "限制", "t": 35.77}, {"w": "永远", "t": 36.447}, {"w": "不会", "t": 36.864}, {"w": "用于", "t": 37.111}, {"w": "M", "t": 37.528}, {"w": "1", "t": 37.814}, {"w": "上", "t": 37.918}, {"w": "的", "t": 38.075}, {"w": "图形", "t": 38.166}]}, {"slide": 19, "text": "两个完全相同的图形可能得到不同的判定。", "start": 40.7, "end": 44.059, "pause_after": 0.55, "words": [{"w": "两", "t": 40.7}, {"w": "个", "t": 40.947}, {"w": "完全", "t": 41.039}, {"w": "相同", "t": 41.416}, {"w": "的", "t": 41.729}, {"w": "图形", "t": 41.82}, {"w": "可能", "t": 42.549}, {"w": "得到", "t": 42.875}, {"w": "不同", "t": 43.174}, {"w": "的", "t": 43.552}, {"w": "判定", "t": 43.63}]}, {"slide": 19, "text": "宽度相同，高度相同，面积相同。", "start": 45.642, "end": 49.262, "pause_after": 0.55, "words": [{"w": "宽度", "t": 45.642}, {"w": "相同", "t": 46.124}, {"w": "高度", "t": 47.074}, {"w": "相同", "t": 47.452}, {"w": "面积", "t": 48.337}, {"w": "相同", "t": 48.728}]}, {"slide": 19, "text": "一个宽 4、高 4 的图形在 M1 层上通过，那里的限制是 3。", "start": 50.848, "end": 56.187, "pause_after": 0.55, "words": [{"w": "一个", "t": 50.848}, {"w": "宽", "t": 51.108}, {"w": "4", "t": 51.382}, {"w": "高", "t": 52.15}, {"w": "4", "t": 52.385}, {"w": "的", "t": 52.515}, {"w": "图形", "t": 52.619}, {"w": "在", "t": 53.309}, {"w": "M", "t": 53.478}, {"w": "1", "t": 53.713}, {"w": "层", "t": 53.817}, {"w": "上", "t": 53.96}, {"w": "通过", "t": 54.129}, {"w": "那里", "t": 54.911}, {"w": "的", "t": 55.171}, {"w": "限制", "t": 55.262}, {"w": "是", "t": 55.731}, {"w": "3", "t": 55.874}]}, {"slide": 19, "text": "而同一个图形在 M2 上会违规，当 M2 的限制是 5 时。", "start": 57.758, "end": 62.576, "pause_after": 0.55, "words": [{"w": "而", "t": 57.758}, {"w": "同", "t": 57.953}, {"w": "一个", "t": 58.123}, {"w": "图形", "t": 58.305}, {"w": "在", "t": 58.982}, {"w": "M", "t": 59.177}, {"w": "2", "t": 59.386}, {"w": "上", "t": 59.581}, {"w": "会", "t": 59.776}, {"w": "违规", "t": 59.88}, {"w": "当", "t": 60.662}, {"w": "M", "t": 60.935}, {"w": "2", "t": 61.183}, {"w": "的", "t": 61.339}, {"w": "限制", "t": 61.43}, {"w": "是", "t": 61.808}, {"w": "5 时", "t": 61.99}]}, {"slide": 19, "text": "只有图形自己所在的层决定。", "start": 64.14, "end": 66.171, "pause_after": 1.0, "words": [{"w": "只有", "t": 64.14}, {"w": "图形", "t": 64.44}, {"w": "自己", "t": 64.856}, {"w": "所在", "t": 65.104}, {"w": "的", "t": 65.468}, {"w": "层", "t": 65.546}, {"w": "决定", "t": 65.755}]}, {"slide": 20, "text": "有些层完全没有宽度规则。", "start": 68.188, "end": 70.206, "pause_after": 0.55, "words": [{"w": "有些", "t": 68.188}, {"w": "层", "t": 68.488}, {"w": "完全", "t": 68.709}, {"w": "没有", "t": 69.073}, {"w": "宽度", "t": 69.334}, {"w": "规则", "t": 69.686}]}, {"slide": 20, "text": "这种层上的图形会被跳过。", "start": 71.786, "end": 74.143, "pause_after": 0.55, "words": [{"w": "这种", "t": 71.786}, {"w": "层", "t": 72.177}, {"w": "上", "t": 72.372}, {"w": "的", "t": 72.489}, {"w": "图形", "t": 72.58}, {"w": "会", "t": 73.349}, {"w": "被", "t": 73.531}, {"w": "跳", "t": 73.635}, {"w": "过", "t": 73.935}]}, {"slide": 20, "text": "它没有测量，也没有标记。", "start": 75.696, "end": 77.845, "pause_after": 0.55, "words": [{"w": "它", "t": 75.696}, {"w": "没有", "t": 75.878}, {"w": "测量", "t": 76.113}, {"w": "也", "t": 77.011}, {"w": "没有", "t": 77.167}, {"w": "标记", "t": 77.389}]}, {"slide": 20, "text": "没有规则就没有检查。", "start": 79.414, "end": 81.471, "pause_after": 0.55, "words": [{"w": "没有", "t": 79.414}, {"w": "规则", "t": 79.753}, {"w": "就", "t": 80.508}, {"w": "没有", "t": 80.69}, {"w": "检查", "t": 80.924}]}, {"slide": 20, "text": "在我们的芯片上，每一层都有规则。", "start": 83.036, "end": 85.888, "pause_after": 1.0, "words": [{"w": "在", "t": 83.036}, {"w": "我们", "t": 83.192}, {"w": "的", "t": 83.375}, {"w": "芯片", "t": 83.466}, {"w": "上", "t": 83.869}, {"w": "每", "t": 84.52}, {"w": "一", "t": 84.742}, {"w": "层", "t": 84.859}, {"w": "都", "t": 85.08}, {"w": "有", "t": 85.198}, {"w": "规则", "t": 85.328}]}, {"slide": 21, "text": "当图形违反规则时，匹配器会记录一条标记。", "start": 87.9, "end": 91.767, "pause_after": 0.55, "words": [{"w": "当", "t": 87.9}, {"w": "图形", "t": 88.16}, {"w": "违反", "t": 88.629}, {"w": "规则", "t": 88.942}, {"w": "时", "t": 89.293}, {"w": "匹配", "t": 89.944}, {"w": "器", "t": 90.27}, {"w": "会", "t": 90.634}, {"w": "记录", "t": 90.843}, {"w": "一条", "t": 91.09}, {"w": "标记", "t": 91.338}]}, {"slide": 21, "text": "这条标记的形式与第 03 实验的间距标记相同。", "start": 93.346, "end": 97.291, "pause_after": 0.55, "words": [{"w": "这", "t": 93.346}, {"w": "条", "t": 93.567}, {"w": "标记", "t": 93.75}, {"w": "的", "t": 94.036}, {"w": "形式", "t": 94.127}, {"w": "与", "t": 94.83}, {"w": "第", "t": 95.013}, {"w": "03", "t": 95.169}, {"w": "实验", "t": 95.534}, {"w": "的", "t": 95.846}, {"w": "间距", "t": 96.054}, {"w": "标记", "t": 96.432}, {"w": "相同", "t": 96.745}]}, {"slide": 21, "text": "它注明类型，即宽度。", "start": 98.864, "end": 101.247, "pause_after": 0.55, "words": [{"w": "它", "t": 98.864}, {"w": "注明", "t": 99.046}, {"w": "类型", "t": 99.424}, {"w": "即", "t": 100.492}, {"w": "宽度", "t": 100.726}]}, {"slide": 21, "text": "它注明层和那一个图形。", "start": 102.822, "end": 104.984, "pause_after": 0.55, "words": [{"w": "它", "t": 102.822}, {"w": "注明层", "t": 103.004}, {"w": "和", "t": 103.942}, {"w": "那", "t": 104.15}, {"w": "一个", "t": 104.267}, {"w": "图形", "t": 104.424}]}, {"slide": 21, "text": "它记录 thin 和限制。", "start": 106.564, "end": 108.296, "pause_after": 0.55, "words": [{"w": "它", "t": 106.564}, {"w": "记录", "t": 106.759}, {"w": "thin", "t": 107.059}, {"w": "和", "t": 107.632}, {"w": "限制", "t": 107.801}]}, {"slide": 21, "text": "一个违规图形产生一条标记。", "start": 109.874, "end": 112.426, "pause_after": 1.0, "words": [{"w": "一个", "t": 109.874}, {"w": "违规", "t": 110.161}, {"w": "图形", "t": 110.577}, {"w": "产生", "t": 111.293}, {"w": "一条", "t": 111.697}, {"w": "标记", "t": 111.983}]}, {"slide": 22, "text": "图形按照它们列出的顺序被检查。", "start": 114.45, "end": 117.158, "pause_after": 0.55, "words": [{"w": "图形", "t": 114.45}, {"w": "按照", "t": 114.932}, {"w": "它们", "t": 115.218}, {"w": "列出", "t": 115.505}, {"w": "的", "t": 115.804}, {"w": "顺序", "t": 115.895}, {"w": "被", "t": 116.442}, {"w": "检查", "t": 116.599}]}, {"slide": 22, "text": "在我们的芯片上，恰好有一个图形违反规则。", "start": 118.72, "end": 122.613, "pause_after": 0.55, "words": [{"w": "在", "t": 118.72}, {"w": "我们", "t": 118.876}, {"w": "的", "t": 119.059}, {"w": "芯片", "t": 119.15}, {"w": "上", "t": 119.553}, {"w": "恰好", "t": 120.204}, {"w": "有", "t": 120.595}, {"w": "一个", "t": 120.712}, {"w": "图形", "t": 120.882}, {"w": "违反", "t": 121.637}, {"w": "规则", "t": 122.066}]}, {"slide": 22, "text": "所以恰好出现一条标记。", "start": 124.19, "end": 126.143, "pause_after": 0.55, "words": [{"w": "所以", "t": 124.19}, {"w": "恰好", "t": 124.815}, {"w": "出现", "t": 125.245}, {"w": "一条", "t": 125.518}, {"w": "标记", "t": 125.74}]}, {"slide": 22, "text": "它注明 D，thin 为 1，限制为 3。", "start": 127.716, "end": 130.932, "pause_after": 0.55, "words": [{"w": "它", "t": 127.716}, {"w": "注明", "t": 127.911}, {"w": "D", "t": 128.276}, {"w": "thin", "t": 128.875}, {"w": "为", "t": 129.331}, {"w": "1", "t": 129.539}, {"w": "限制", "t": 130.021}, {"w": "为", "t": 130.437}, {"w": "3", "t": 130.607}]}, {"slide": 22, "text": "其他图形都没有标记。", "start": 132.49, "end": 134.157, "pause_after": 0.55, "words": [{"w": "其他", "t": 132.49}, {"w": "图形", "t": 132.933}, {"w": "都", "t": 133.363}, {"w": "没有", "t": 133.48}, {"w": "标记", "t": 133.688}]}, {"slide": 22, "text": "这条唯一的标记就是检查程序期望的结果。", "start": 135.728, "end": 139.074, "pause_after": 1.0, "words": [{"w": "这", "t": 135.728}, {"w": "条", "t": 135.923}, {"w": "唯一", "t": 136.106}, {"w": "的", "t": 136.366}, {"w": "标记", "t": 136.47}, {"w": "就", "t": 137.134}, {"w": "是", "t": 137.304}, {"w": "检查", "t": 137.434}, {"w": "程序", "t": 137.785}, {"w": "期望", "t": 138.189}, {"w": "的", "t": 138.593}, {"w": "结果", "t": 138.684}]}, {"slide": 23, "text": "现在把 M1 层的限制提高到 5。", "start": 141.096, "end": 143.323, "pause_after": 0.55, "words": [{"w": "现在", "t": 141.096}, {"w": "把", "t": 141.487}, {"w": "M", "t": 141.617}, {"w": "1", "t": 141.838}, {"w": "层", "t": 141.942}, {"w": "的", "t": 142.073}, {"w": "限制", "t": 142.151}, {"w": "提高", "t": 142.763}, {"w": "到", "t": 142.958}, {"w": "5", "t": 143.088}]}, {"slide": 23, "text": "想想每个 M1 图形。", "start": 144.886, "end": 146.566, "pause_after": 0.55, "words": [{"w": "想想", "t": 144.886}, {"w": "每个", "t": 145.316}, {"w": "M", "t": 145.628}, {"w": "1", "t": 145.915}, {"w": "图形", "t": 146.071}]}, {"slide": 23, "text": "暂停猜一猜：M1 会得到多少条标记？", "start": 148.124, "end": 151.705, "pause_after": 3.0, "words": [{"w": "暂停", "t": 148.124}, {"w": "猜一", "t": 148.528}, {"w": "猜", "t": 148.775}, {"w": "M", "t": 149.582}, {"w": "1", "t": 149.869}, {"w": "会", "t": 150.273}, {"w": "得到", "t": 150.494}, {"w": "多少", "t": 150.819}, {"w": "条", "t": 151.158}, {"w": "标记", "t": 151.314}]}]}, "lang": "zh", "subs": {"en": ["No.", "The thin of A is four, and four is over three.", "So A passes.", "No marker appears for A.", "Now the limit itself deserves a closer look.", "Each shape is judged by its own layer's limit.", "C sits on M2.", "The thin of C is four.", "The limit on M2 is three.", "Four is over three, so C passes.", "A limit from M2 is never applied to a shape on M1.", "Two identical shapes can get different verdicts.", "Same width, same height, same area.", "A shape four by four passes on M1, where the limit is three.", "The very same shape fails on M2 when the M2 limit is five.", "Only the shape's own layer decides.", "Some layers have no width rule at all.", "A shape on such a layer is skipped.", "It gets no measurement and no marker.", "No rule means no check.", "On our chip, every layer has a rule.", "When a shape breaks the rule, the matcher records a marker.", "The marker has the same shape as the space markers of Lab 03.", "It names the type, which is width.", "It names the layer and the single shape.", "It records the thin and the limit.", "One breaking shape gives one marker.", "Shapes are checked in the order they are listed.", "On our chip, exactly one shape breaks the rule.", "So exactly one marker appears.", "It names D, with thin one and limit three.", "No other shape gets a marker.", "That single marker is the result our checker expects.", "Now raise the limit on M1 to five.", "Think about each M1 shape.", "Pause and guess: how many markers does M1 get?"], "fr": ["Non.", "Le thin de A est quatre, et quatre est au-dessus de trois.", "Donc A est conforme.", "Aucun marqueur n'apparaît pour A.", "La limite elle-même mérite maintenant un regard de plus près.", "Chaque forme est jugée par la limite de sa propre couche.", "C est sur M2.", "Le thin de C est quatre.", "La limite sur M2 est trois.", "Quatre est au-dessus de trois, donc C est conforme.", "Une limite de M2 n'est jamais appliquée à une forme sur M1.", "Deux formes identiques peuvent avoir des verdicts différents.", "Même largeur, même hauteur, même aire.", "Une forme de quatre par quatre est conforme sur M1, où la limite est trois.", "La toute même forme échoue sur M2 quand la limite de M2 est cinq.", "Seule la couche propre à la forme décide.", "Certaines couches n'ont aucune règle de largeur.", "Une forme sur une telle couche est ignorée.", "Elle n'a ni mesure ni marqueur.", "Pas de règle veut dire pas de vérification.", "Sur notre puce, chaque couche a une règle.", "Quand une forme enfreint la règle, le matcher enregistre un marqueur.", "Le marqueur a la même forme que les marqueurs d'espace du Lab 03.", "Il nomme le type, qui est width.", "Il nomme la couche et la forme unique.", "Il enregistre le thin et la limite.", "Une forme en infraction donne un marqueur.", "Les formes sont vérifiées dans l'ordre où elles sont listées.", "Sur notre puce, exactement une forme enfreint la règle.", "Donc exactement un marqueur apparaît.", "Il nomme D, avec thin un et limite trois.", "Aucune autre forme n'a de marqueur.", "Ce marqueur unique est le résultat attendu par notre vérificateur.", "Augmentez maintenant la limite sur M1 à cinq.", "Pensez à chaque forme de M1.", "Pause et devinez : combien de marqueurs M1 obtient-il ?"]}, "storageKey": "lab04-lesson-speed"});
+</script>
+</body>
+</html>

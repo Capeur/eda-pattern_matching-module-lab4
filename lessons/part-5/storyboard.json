@@ -1,0 +1,189 @@
+{
+ "scene": "pattern",
+ "pageTitle": {
+  "en": "Lab 04 · Part 5 — Your turn, and what comes next",
+  "fr": "Lab 04 · partie 5 — À vous, et la suite",
+  "zh": "实验 04 · 第 5 部分 — 轮到你，以及接下来"
+ },
+ "eyebrow": {
+  "en": "learn_pattern_matching · Lab 04 · animated lesson",
+  "fr": "learn_pattern_matching · Lab 04 · leçon animée",
+  "zh": "learn_pattern_matching · 实验 04 · 动画课程"
+ },
+ "title": {
+  "en": "Your turn, and what comes next",
+  "fr": "À vous, et la suite",
+  "zh": "轮到你，以及接下来"
+ },
+ "lede": {
+  "en": "Three — A, B and D all break at a limit of five. This last part answers the card, walks through your turn in the browser lab and on the Python track, recaps the points to remember, and closes with what Lab 05 adds: scanline events sorted by position.",
+  "fr": "Trois — A, B et D enfreignent tous à une limite de cinq. Cette dernière partie répond à la carte, vous fait essayer le lab navigateur et la piste Python, résume les points à retenir et se termine sur ce que le Lab 05 ajoute : des événements scanline triés par position.",
+  "zh": "3——在限制为 5 时，A、B 和 D 全部违规。最后这部分回答上张卡片，带你体验浏览器实验和 Python 路径，回顾要点，并以第 05 实验增加的内容收尾：按位置排序的 scanline 事件。"
+ },
+ "anchors": {
+  "three24":    { "slide": 24, "en": "Three",       "fr": "Trois",         "zh": "三"        },
+  "break24":    { "slide": 24, "en": "break#0",     "fr": "enfreignent#0", "zh": "违规#0"    },
+  "lower25":    { "slide": 25, "en": "Lower#0",     "fr": "Baissez#0",     "zh": "把#0"      },
+  "three25":    { "slide": 25, "en": "three#0",     "fr": "trois#0",       "zh": "调回#0"    },
+  "one25":      { "slide": 25, "en": "one#0",       "fr": "même#0",        "zh": "甚至#0"    },
+  "your26":     { "slide": 26, "en": "Your#0",      "fr": "votre#0",       "zh": "该#0"      },
+  "click26":    { "slide": 26, "en": "Click#0",     "fr": "Cliquez#0",     "zh": "点击#0"    },
+  "drag27":     { "slide": 27, "en": "Drag#0",      "fr": "Faites#0",      "zh": "拖动#0"    },
+  "input27":    { "slide": 27, "en": "input#0",     "fr": "ordre#0",       "zh": "输入#0"    },
+  "python28":   { "slide": 28, "en": "Python#0",    "fr": "Python#0",      "zh": "Python#0"  },
+  "should28":   { "slide": 28, "en": "should#0",    "fr": "doit#0",        "zh": "应该#0"    },
+  "same28":     { "slide": 28, "en": "same#0",      "fr": "mêmes#0",       "zh": "同样#0"    },
+  "remember29": { "slide": 29, "en": "Remember#0",  "fr": "Retenez#0",     "zh": "记住#0"    },
+  "thin29":     { "slide": 29, "en": "thin#0",      "fr": "thin#0",        "zh": "thin#0"    },
+  "area29":     { "slide": 29, "en": "area#0",      "fr": "aire#0",        "zh": "面积#0"    },
+  "marker29":   { "slide": 29, "en": "marker#0",    "fr": "marqueur#0",    "zh": "标记#0"    },
+  "equality29": { "slide": 29, "en": "Equality#0",  "fr": "égalité#0",     "zh": "相等#0"    },
+  "own29":      { "slide": 29, "en": "own#0",       "fr": "propre#0",      "zh": "自己#0"    },
+  "skipped29":  { "slide": 29, "en": "skipped#0",   "fr": "ignorée#0",     "zh": "跳过#0"    },
+  "checking30": { "slide": 30, "en": "Checking#0",  "fr": "Vérifier#0",    "zh": "逐个#0"    },
+  "scanline30": { "slide": 30, "en": "scanline#0",  "fr": "scanline#0",    "zh": "scanline#0" },
+  "next30":     { "slide": 30, "en": "Next#0",      "fr": "Suivant#0",     "zh": "下一站#0"  }
+ },
+ "pattern": {},
+ "initial": { "camera": "chip", "focus": "M1", "markers": 1, "hl": ["A", "B", "D"] },
+ "timeline": [
+  { "at": "@lower25",        "hl": ["D"] },
+  { "at": "@your26",         "camera": "D", "width": "D" },
+  { "at": "@drag27",         "camera": "chip", "width": "none" },
+  { "at": "@python28",       "camera": "D", "markers": 1 },
+  { "at": "@same28",         "camera": [400, 285, 800] },
+  { "at": "@remember29-0.4", "dim": 0.25, "focus": "all", "hl": [] },
+  { "at": "@remember29+2.6", "dim": 1 },
+  { "at": "@next30-0.4",     "dim": 0.25 }
+ ],
+ "show": [
+  { "show": "counter", "from": "start", "to": "@checking30" },
+  { "show": "highlight", "from": "@three24", "to": "@lower25", "ids": ["A", "B", "D"] }
+ ],
+ "widgets": { "counter": { "x": 3, "y": 78 } },
+ "overlays": [
+  { "from": "@three24", "to": "slide:25", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "**Three** markers at five", "fr": "**Trois** marqueurs à cinq", "zh": "限制 5 下**三条**标记" } },
+  { "from": "@break24", "to": "slide:25", "x": 66, "y": 3, "type": "tag",
+   "text": { "en": "A, B and D all break", "fr": "A, B et D enfreignent tous", "zh": "A、B 和 D 全部违规" } },
+  { "from": "@lower25", "to": "slide:26", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "Lower it **again**", "fr": "Baissez-la **encore**", "zh": "**再**调低限制" } },
+  { "from": "@three25", "to": "slide:26", "x": 66, "y": 3, "type": "tags",
+   "items": [
+    { "at": "@three25", "text": { "en": "limit three: only D breaks", "fr": "limite trois : seule D enfreint", "zh": "限制 3：只有 D 违规" } },
+    { "at": "@one25",   "text": { "en": "limit one: even D passes", "fr": "limite un : même D est conforme", "zh": "限制 1：甚至 D 也通过" } }
+   ] },
+  { "from": "@your26", "to": "slide:27", "x": 3, "y": 4, "type": "headline", "size": 3.6,
+   "text": { "en": "Your turn: the **browser lab**", "fr": "À vous : le **lab navigateur**", "zh": "轮到你：**浏览器实验**" },
+   "sub":  { "en": "{click a shape@click26}", "fr": "{cliquez une forme@click26}", "zh": "{点击一个图形@click26}" } },
+  { "from": "@drag27", "to": "slide:28", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "The slider and the **table**", "fr": "Le curseur et la **table**", "zh": "**滑块**和**表格**" } },
+  { "from": "@drag27", "to": "slide:28", "x": 66, "y": 3, "type": "tags",
+   "items": [
+    { "at": "@drag27",  "text": { "en": "drag the min width slider", "fr": "faites glisser le curseur min_width", "zh": "拖动 min_width 滑块" } },
+    { "at": "@input27", "text": { "en": "every shape in input order", "fr": "chaque forme dans l'ordre d'entrée", "zh": "每个图形按输入顺序" } }
+   ] },
+  { "from": "@python28", "to": "slide:29", "x": 3, "y": 4, "type": "headline", "size": 3.6,
+   "text": { "en": "Your turn: the **Python track**", "fr": "À vous : la **piste Python**", "zh": "轮到你：**Python 路径**" },
+   "sub":  { "en": "{one marker: D, thin one, limit three@should28}",
+             "fr": "{un marqueur : D, thin un, limite trois@should28}",
+             "zh": "{一条标记：D，thin 为 1，限制为 3@should28}" } },
+  { "from": "@remember29", "to": "@remember29+2.6", "type": "question", "q": 0 },
+  { "from": "@remember29+2.6", "to": "slide:30", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "**Remember**", "fr": "**Retenez**", "zh": "**记住**" } },
+  { "from": "@thin29", "to": "@checking30", "x": 38, "y": 1, "type": "vocab",
+   "items": [
+    { "k": { "en": "Thin",   "fr": "Thin",     "zh": "thin" }, "text": { "en": "min of width and height", "fr": "plus petit côté", "zh": "宽和高的较小值" }, "at": "@thin29" },
+    { "k": { "en": "Area",   "fr": "Aire",     "zh": "面积" }, "text": { "en": "not the metric",          "fr": "pas la métrique", "zh": "不是指标"       }, "at": "@area29" },
+    { "k": { "en": "Marker", "fr": "Marqueur", "zh": "标记" }, "text": { "en": "only under the limit",    "fr": "sous la limite",  "zh": "低于限制才出现" }, "at": "@marker29" }
+   ] },
+  { "from": "@equality29", "to": "@checking30+2.0", "x": 71, "y": 1, "type": "vocab",
+   "items": [
+    { "k": { "en": "Equality",  "fr": "Égalité",      "zh": "相等"   }, "text": { "en": "passes",           "fr": "conforme",      "zh": "通过"       }, "at": "@equality29" },
+    { "k": { "en": "Own layer", "fr": "Propre couche", "zh": "所在层" }, "text": { "en": "its own limit",    "fr": "sa limite",     "zh": "自己的限制" }, "at": "@own29" },
+    { "k": { "en": "No rule",   "fr": "Sans règle",   "zh": "无规则" }, "text": { "en": "skipped",          "fr": "ignorée",       "zh": "跳过"       }, "at": "@skipped29" }
+   ] },
+  { "from": "@checking30", "to": "slide:30:end+0.3", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "What comes **next**", "fr": "Ce qui vient **ensuite**", "zh": "接下来是**什么**" },
+   "sub":  { "en": "{scanline events, sorted by position@scanline30}",
+             "fr": "{événements scanline, triés par position@scanline30}",
+             "zh": "{scanline 事件，按位置排序@scanline30}" } },
+  { "from": "slide:30:end+0.3", "to": "end", "type": "question" }
+ ],
+ "questions": [
+  { "at": "@remember29",
+   "text": { "en": "Which shape gets the width marker on this chip?",
+             "fr": "Quelle forme reçoit le marqueur de largeur sur cette puce ?",
+             "zh": "这块芯片上哪个图形获得宽度标记？" },
+   "hint": { "en": "Every shape's thin and limit are already known from Parts 2-4.",
+             "fr": "Le thin et la limite de chaque forme sont déjà connus (parties 2 à 4).",
+             "zh": "每个图形的 thin 和限制在第 2-4 部分中已经知道。" },
+   "options": [
+    { "label": { "en": "D", "fr": "D", "zh": "D" },
+     "reply": { "en": "Right. Thin one, under three.",
+                "fr": "Exact. Thin un, sous trois.",
+                "zh": "对。thin 为 1，小于 3。" },
+     "correct": true,
+     "reaction": { "anim": { "kind": "pop", "target": "marker:0" } } },
+    { "label": { "en": "B", "fr": "B", "zh": "B" },
+     "reply": { "en": "No. B passes by equality: three equals three.",
+                "fr": "Non. B est conforme par égalité : trois égale trois.",
+                "zh": "不对。B 因相等而通过：3 等于 3。" },
+     "reaction": { "anim": { "kind": "shake", "target": "B" } } },
+    { "label": { "en": "A", "fr": "A", "zh": "A" },
+     "reply": { "en": "No. A's thin is four, over three.",
+                "fr": "Non. Le thin de A est quatre, au-dessus de trois.",
+                "zh": "不对。A 的 thin 是 4，大于 3。" },
+     "reaction": { "anim": { "kind": "shake", "target": "A" } } }
+   ] }
+ ],
+ "question": {
+  "at": "slide:30:end+0.3",
+  "text": { "en": "Checking every shape one at a time is manual work. What does Lab 05 **add**?",
+            "fr": "Vérifier chaque forme une par une est un travail manuel. Qu'apporte **le Lab 05** ?",
+            "zh": "逐个检查每个图形是手工活。第 05 实验**增加**了什么？" },
+  "hint": { "en": "The method changes, not the rules.",
+            "fr": "La méthode change, pas les règles.",
+            "zh": "方法变了，规则没变。" },
+  "options": [
+   { "label": { "en": "A scanline that sweeps the chip, with events sorted by position",
+                "fr": "Un scanline qui balaie la puce, avec des événements triés par position",
+                "zh": "一条扫过芯片的 scanline，事件按位置排序" },
+    "reply": { "en": "Yes. Lab 05 systematizes the check with scanline events.",
+               "fr": "Oui. Le Lab 05 systématise la vérification avec des événements scanline.",
+               "zh": "对。第 05 实验用 scanline 事件系统化检查。" },
+    "correct": true },
+   { "label": { "en": "A bigger chip with more shapes",
+                "fr": "Une puce plus grande avec plus de formes",
+                "zh": "一块更大的芯片，更多图形" },
+    "reply": { "en": "No. The chip stays small; the method changes.",
+               "fr": "Non. La puce reste petite ; la méthode change.",
+               "zh": "不对。芯片保持很小；改变的是方法。" } },
+   { "label": { "en": "A new width rule for every layer",
+                "fr": "Une nouvelle règle de largeur pour chaque couche",
+                "zh": "每层一条新的宽度规则" },
+    "reply": { "en": "No. The rules stay; the way of checking changes.",
+               "fr": "Non. Les règles restent ; la façon de vérifier change.",
+               "zh": "不对。规则不变；改变的是检查方式。" } }
+  ]
+ },
+ "chapters": [
+  { "at": "start",    "title": { "en": "The answer",   "fr": "La réponse",     "zh": "答案"       } },
+  { "at": "slide:26", "title": { "en": "Browser lab",  "fr": "Lab navigateur", "zh": "浏览器实验" } },
+  { "at": "slide:28", "title": { "en": "Python track", "fr": "Piste Python",   "zh": "Python 路径" } },
+  { "at": "slide:29", "title": { "en": "Remember",     "fr": "Retenez",        "zh": "记住"       } }
+ ],
+ "claims": [
+  { "width": "D", "value": 1, "limit": 3 },
+  { "width": "A", "value": 4, "limit": 3 },
+  { "width": "B", "value": 3, "limit": 3 },
+  { "markers": 1 }
+ ],
+ "pausing": { "tail": 3.0 },
+ "pauses": [ { "after": "@remember29", "sec": 1.6 } ],
+ "note": {
+  "en": "Slides 24-30 of module01-05-single-layer-region. Data: examples/width_check.py --json on the canonical tiny_patterns.json (saved as lessons/part-5/width-check.json); the engine recomputes every marker from the shapes and rules. Width-only part (CURRICULUM_MAP Lab 04): no gap key, no space claims, no Lab 03 widget. This part owns the Lab 05 handoff hook (slide 30 + closing card): scanline events are named in one sentence and one card option only, with no scanline widget or teaching (N+1 ban). Deviations from LESSON_PLANS.md are listed in lessons/part-5/README.md.",
+  "fr": "Diapositives 24-30 de module01-05-single-layer-region. Données : examples/width_check.py --json sur le tiny_patterns.json canonique (copie : lessons/part-5/width-check.json) ; le moteur recalcule chaque marqueur à partir des formes et des règles. Partie largeur uniquement (CURRICULUM_MAP Lab 04) : pas de clé gap, pas de revendication d'espace, pas de widget du Lab 03. Cette partie porte l'accroche vers le Lab 05 (diapositive 30 + carte finale) : les événements scanline sont nommés en une phrase et une option de carte seulement, sans widget ni enseignement scanline (interdiction N+1). Les écarts par rapport à LESSON_PLANS.md sont listés dans lessons/part-5/README.md.",
+  "zh": "module01-05-single-layer-region 的第 24-30 张幻灯片。数据：canonical tiny_patterns.json 上的 examples/width_check.py --json（副本：lessons/part-5/width-check.json）；引擎根据图形和规则重新计算每个标记。仅宽度部分（CURRICULUM_MAP Lab 04）：无 gap 键、无间距声明、无 Lab 03 的部件。本部分承接第 05 实验的衔接钩子（第 30 张 +结束卡片）：scanline 事件只在一句话和一个卡片选项中提及，没有 scanline 部件或教学（N+1 禁令）。相对 LESSON_PLANS.md 的偏差列在 lessons/part-5/README.md 中。"
+ }
+}

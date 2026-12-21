@@ -1,0 +1,154 @@
+{
+ "scene": "pattern",
+ "pageTitle": {
+  "en": "Lab 04 · Part 2 — Thin, not area",
+  "fr": "Lab 04 · partie 2 — Thin, pas l'aire",
+  "zh": "实验 04 · 第 2 部分 — thin，而非面积"
+ },
+ "eyebrow": {
+  "en": "learn_pattern_matching · Lab 04 · animated lesson",
+  "fr": "learn_pattern_matching · Lab 04 · leçon animée",
+  "zh": "learn_pattern_matching · 实验 04 · 动画课程"
+ },
+ "title": {
+  "en": "Thin, not area",
+  "fr": "Thin, pas l'aire",
+  "zh": "thin，而非面积"
+ },
+ "lede": {
+  "en": "Yes — D is too thin. This part measures one shape: its width, its height, and the thin, the smaller of the two. Not the area. Watch the chip, then answer the pause-and-guess card.",
+  "fr": "Oui — D est trop thin. Cette partie mesure une forme : sa largeur, sa hauteur, et le thin, le plus petit des deux. Pas l'aire. Regardez la puce, puis répondez à la carte pause-et-devinez.",
+  "zh": "是——D 太 thin 了。本部分测量一个图形：它的宽度、高度，以及 thin（两者中较小的一个）。不是面积。观看芯片，然后回答“暂停猜一猜”卡片。"
+ },
+ "anchors": {
+  "yes":        { "slide": 6,  "en": "Yes",          "fr": "Oui",        "zh": "是"     },
+  "subtract":   { "slide": 7,  "en": "Subtract",     "fr": "Soustrayez", "zh": "减去"   },
+  "right":      { "slide": 7,  "en": "right",        "fr": "droit",      "zh": "右边"   },
+  "left":       { "slide": 7,  "en": "left",         "fr": "gauche",     "zh": "左边"   },
+  "difference": { "slide": 7,  "en": "difference#0", "fr": "différence#0", "zh": "差#0" },
+  "bottom":     { "slide": 7,  "en": "bottom",       "fr": "bas",        "zh": "下边"   },
+  "for":        { "slide": 7,  "en": "For",          "fr": "Pour",       "zh": "对于"   },
+  "smaller":    { "slide": 8,  "en": "smaller#0",    "fr": "petit#0",    "zh": "较小#0" },
+  "called":     { "slide": 8,  "en": "called",       "fr": "appelle",    "zh": "叫作"   },
+  "one":        { "slide": 8,  "en": "one#0",        "fr": "un#0",       "zh": "1#0"    },
+  "area":       { "slide": 9,  "en": "area#0",       "fr": "aire#0",     "zh": "面积#0" },
+  "hundred":    { "slide": 9,  "en": "hundred#0",    "fr": "cent#0",     "zh": "100#0"  },
+  "thin9":      { "slide": 9,  "en": "thin#0",       "fr": "thin#0",     "zh": "thin#0" },
+  "here":       { "slide": 10, "en": "Here",         "fr": "Voici",      "zh": "这里"   }
+ },
+ "pattern": {},
+ "initial": { "camera": "D", "focus": "M1", "markers": 0, "width": "D" },
+ "timeline": [
+  { "at": "slide:7",   "width": "none" },
+  { "at": "@subtract", "edges": ["D:left", "D:right"] },
+  { "at": "@bottom",   "edges": ["D:bottom", "D:top"] },
+  { "at": "@for-0.4",  "dim": 0.25 },
+  { "at": "slide:8",   "dim": 1 },
+  { "at": "@smaller",  "edges": [], "width": "D" },
+  { "at": "@area",     "camera": "chip", "width": "none" },
+  { "at": "@here",     "camera": "chip" },
+  { "at": "@here-0.4", "dim": 0.25 }
+ ],
+ "show": [
+  { "show": "highlight", "from": "@yes", "to": "@area", "ids": ["D"] }
+ ],
+ "widgets": { "counter": { "x": 3, "y": 78 } },
+ "overlays": [
+  { "from": "@yes", "to": "slide:7", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "Yes: D is **too thin**", "fr": "Oui : D est trop **thin**", "zh": "是：D 太 **thin** 了" } },
+  { "from": "slide:7", "to": "@for", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "Measuring one **shape**", "fr": "Mesurer une **forme**", "zh": "测量一个**图形**" } },
+  { "from": "@subtract", "to": "@for", "x": 3, "y": 80, "type": "eq",
+   "text": { "en": "{right@right} {− left@left} {= width@difference}",
+             "fr": "{droit@right} {− gauche@left} {= largeur@difference}",
+             "zh": "{右边@right} {− 左边@left} {= 宽度@difference}" } },
+  { "from": "@for", "to": "slide:8", "type": "question", "q": 0 },
+  { "from": "slide:8", "to": "@called", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "The **thin** of a shape", "fr": "Le **thin** d'une forme", "zh": "图形的 **thin**" } },
+  { "from": "@called", "to": "slide:9", "x": 3, "y": 4, "type": "term",
+   "text": { "en": "Thin", "fr": "Thin", "zh": "thin" },
+   "sub":  { "en": "the smaller of width and height",
+             "fr": "le plus petit de la largeur et de la hauteur",
+             "zh": "宽度和高度中较小的一个" } },
+  { "from": "@one", "to": "slide:9", "x": 66, "y": 3, "type": "tag",
+   "text": { "en": "D: thin one", "fr": "D : thin un", "zh": "D 的 thin 是 1" } },
+  { "from": "slide:9", "to": "slide:10", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "Not the **area**", "fr": "Pas l'**aire**", "zh": "不是**面积**" } },
+  { "from": "slide:9", "to": "slide:10", "x": 66, "y": 3, "type": "tags",
+   "items": [
+    { "at": "@hundred", "text": { "en": "1 × 100: area one hundred", "fr": "1 × 100 : aire de cent", "zh": "1 × 100：面积 100" } },
+    { "at": "@thin9",   "text": { "en": "yet thin one", "fr": "pourtant thin un", "zh": "但 thin 只有 1" } }
+   ] },
+  { "from": "@here", "to": "slide:10:end+0.3", "x": 0, "y": 15, "type": "bigq",
+   "text": { "en": "Four wide, four tall: what is the **thin**?",
+             "fr": "Quatre de large, quatre de haut : quel est le **thin** ?",
+             "zh": "宽 4、高 4：它的 **thin** 是多少？" } },
+  { "from": "slide:10:end+0.3", "to": "end", "type": "question" }
+ ],
+ "questions": [
+  { "at": "@for",
+   "text": { "en": "D: width one, height six. What is its **thin**?",
+             "fr": "D : largeur un, hauteur six. Quel est son **thin** ?",
+             "zh": "D：宽 1、高 6。它的 **thin** 是多少？" },
+   "hint": { "en": "The thin is the smaller of width and height.",
+             "fr": "Le thin est le plus petit de la largeur et de la hauteur.",
+             "zh": "thin 是宽度和高度中较小的一个。" },
+   "options": [
+    { "label": { "en": "One",  "fr": "Un",  "zh": "1" },
+     "reply": { "en": "Right. The smaller of the two.",
+                "fr": "Exact. Le plus petit des deux.",
+                "zh": "对。两者中较小的一个。" },
+     "correct": true,
+     "reaction": { "anim": { "kind": "pulse", "target": "D" } } },
+    { "label": { "en": "Six",  "fr": "Six",  "zh": "6" },
+     "reply": { "en": "No. Six is the height. The thin is the smaller number.",
+                "fr": "Non. Six est la hauteur. Le thin est le plus petit nombre.",
+                "zh": "不对。6 是高度。thin 是较小的那个数。" },
+     "reaction": { "anim": { "kind": "shake", "target": "D" } } },
+    { "label": { "en": "Seven", "fr": "Sept", "zh": "7" },
+     "reply": { "en": "No. One plus six is seven, but the thin is not a sum.",
+                "fr": "Non. Un plus six font sept, mais le thin n'est pas une somme.",
+                "zh": "不对。1 加 6 等于 7，但 thin 不是两数之和。" },
+     "reaction": { "anim": { "kind": "shake", "target": "D" } } }
+   ] }
+ ],
+ "question": {
+  "at": "slide:10:end+0.3",
+  "text": { "en": "A shape is **four wide and four tall**. Its area is sixteen. What is its **thin**?",
+            "fr": "Une forme **large de quatre et haute de quatre**. Son aire est seize. Quel est son **thin** ?",
+            "zh": "一个图形**宽 4、高 4**。它的面积是 16。它的 **thin** 是多少？" },
+  "hint": { "en": "The thin is the smaller of width and height.",
+            "fr": "Le thin est le plus petit de la largeur et de la hauteur.",
+            "zh": "thin 是宽度和高度中较小的一个。" },
+  "options": [
+   { "label": { "en": "Four", "fr": "Quatre", "zh": "4" },
+    "reply": { "en": "Right. The smaller of four and four. Part 3 compares it.",
+               "fr": "Exact. Le plus petit de quatre et quatre. La partie 3 compare.",
+               "zh": "对。4 和 4 中较小的一个。第 3 部分会比较它。" },
+    "correct": true },
+   { "label": { "en": "Sixteen", "fr": "Seize", "zh": "16" },
+    "reply": { "en": "No. Sixteen is the area. The thin is the smaller side.",
+               "fr": "Non. Seize est l'aire. Le thin est le plus petit côté.",
+               "zh": "不对。16 是面积。thin 是较短的边。" } },
+   { "label": { "en": "Eight", "fr": "Huit", "zh": "8" },
+    "reply": { "en": "No. Four plus four is eight, but the thin is the smaller side.",
+               "fr": "Non. Quatre plus quatre font huit, mais le thin est le plus petit côté.",
+               "zh": "不对。4 加 4 等于 8，但 thin 是较短的边。" } }
+  ]
+ },
+ "chapters": [
+  { "at": "start",   "title": { "en": "The answer",  "fr": "La réponse", "zh": "答案"   } },
+  { "at": "slide:7", "title": { "en": "Measuring",   "fr": "Mesurer",    "zh": "测量"   } },
+  { "at": "slide:8", "title": { "en": "The thin",    "fr": "Le thin",    "zh": "thin"   } },
+  { "at": "slide:9", "title": { "en": "Not the area", "fr": "Pas l'aire", "zh": "不是面积" } }
+ ],
+ "claims": [
+  { "width": "D", "value": 1, "limit": 3 }
+ ],
+ "pausing": { "tail": 3.0 },
+ "note": {
+  "en": "Slides 6-10 of module01-05-single-layer-region. Data: examples/width_check.py --json on the canonical tiny_patterns.json (saved as lessons/part-2/width-check.json); the engine recomputes every marker from the shapes and rules. Width-only part (CURRICULUM_MAP Lab 04): no gap key, no space claims, no Lab 03 widget. Deviations from LESSON_PLANS.md are listed in lessons/part-2/README.md.",
+  "fr": "Diapositives 6-10 de module01-05-single-layer-region. Données : examples/width_check.py --json sur le tiny_patterns.json canonique (copie : lessons/part-2/width-check.json) ; le moteur recalcule chaque marqueur à partir des formes et des règles. Partie largeur uniquement (CURRICULUM_MAP Lab 04) : pas de clé gap, pas de revendication d'espace, pas de widget du Lab 03. Les écarts par rapport à LESSON_PLANS.md sont listés dans lessons/part-2/README.md.",
+  "zh": "module01-05-single-layer-region 的第 6-10 张幻灯片。数据：canonical tiny_patterns.json 上的 examples/width_check.py --json（副本：lessons/part-2/width-check.json）；引擎根据图形和规则重新计算每个标记。仅宽度部分（CURRICULUM_MAP Lab 04）：无 gap 键、无间距声明、无 Lab 03 的部件。相对 LESSON_PLANS.md 的偏差列在 lessons/part-2/README.md 中。"
+ }
+}

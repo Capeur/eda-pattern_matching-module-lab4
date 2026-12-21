@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>单层区域（宽度）— EDA Algorithms Platform</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/tools-shared.css">
+  <link rel="stylesheet" href="../../assets/clustering-lab.css">
+<script>
+try { var __t = localStorage.getItem("site-theme"); if (__t === "dark" || __t === "light") document.documentElement.dataset.theme = __t; } catch (e) {}
+window.addEventListener("storage", function (e) { if (e.key === "site-theme") document.documentElement.dataset.theme = (e.newValue === "dark" || e.newValue === "light") ? e.newValue : ""; });
+</script>
+<script>
+    // EN | FR | 中文: rewrite the URL language segment of the current page (subpath-safe: the segment sits
+    // right after the docs root given by data-base), keeping query and hash. The Light/Dark theme is kept
+    // because it lives in localStorage["site-theme"] and every page reads it back on load.
+    (function () {
+      var nav = document.querySelector("nav.langs");
+      if (!nav) return;
+      var cur = nav.dataset.cur;
+      nav.querySelectorAll("a[data-lang]").forEach(function (a) {
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          var t = a.dataset.lang;
+          var root = new URL(nav.dataset.base, location.href);
+          var rest = location.pathname.slice(root.pathname.length);
+          if (cur !== "en" && rest.indexOf(cur + "/") === 0) rest = rest.slice(cur.length + 1);
+          location.href = root.pathname + (t === "en" ? "" : t + "/") + rest + location.search + location.hash;
+        });
+      });
+    })();
+  </script>
+<style>
+:root[data-theme="dark"] { color-scheme: dark; --bg: #12100c; --bg-deep: #1b1915; --surface: #1b1915; --surface2: #26231d;
+  --ink: #ece7dc; --muted: #a8a294; --accent: #4ec3ae; --accent-hover: #6fd4c1; --accent-soft: #1d3a34; --line: #37332b;
+  --ok: #5fce93; --ok-bg: #16301f; --err: #ef8f8f; --err-bg: #3a1f1f; --shadow: 0 10px 30px rgba(0,0,0,.35); }
+:root[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+:root[data-theme="dark"] .site-header, :root[data-theme="dark"] .panel, :root[data-theme="dark"] .starter-note,
+:root[data-theme="dark"] .challenge, :root[data-theme="dark"] .metrics-pre, :root[data-theme="dark"] .site-footer { background: var(--surface); color: var(--ink); border-color: var(--line); }
+:root[data-theme="dark"] .btn { background: var(--surface2); color: var(--ink); border-color: var(--line); }
+:root[data-theme="dark"] .btn-primary { background: var(--accent); border-color: var(--accent); color: #10201c; }
+:root[data-theme="dark"] input, :root[data-theme="dark"] select { background: var(--surface2); color: var(--ink); border-color: var(--line); }
+:root[data-theme="dark"] .challenge-status.pass { color: var(--ok); } :root[data-theme="dark"] .challenge-status.fail { color: var(--err); }
+:root[data-theme="dark"] .langs { border-color: var(--line); }
+:root[data-theme="dark"] .langs a { color: var(--muted); }
+:root[data-theme="dark"] .langs a.on { background: var(--ink); color: var(--bg); }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到内容</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <p class="brand"><a href="../../../index.html">用于 EDA 的版图模式匹配 · 第 04 实验</a></p>
+      <nav class="site-nav" aria-label="Site">
+        <a href="../../../index.html">第 04 实验主页</a>
+        <a href="../../../index.html#lessons">动画课时</a>
+      <nav class="langs" aria-label="语言" data-cur="zh" data-base="../../../">
+        <a href="../../../tools/single-layer-region/index.html" data-lang="en" hreflang="en" lang="en">EN</a>
+        <a href="../../../fr/tools/single-layer-region/index.html" data-lang="fr" hreflang="fr" lang="fr">FR</a>
+        <a href="../../../zh/tools/single-layer-region/index.html" data-lang="zh" hreflang="zh" lang="zh" class="on">中文</a>
+      </nav>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="eyebrow">交互式工具</div>
+    <section class="hero"><h1>单层区域（宽度）</h1><p class="lead">点击一个图形，读取其宽度和高度，记录标记 — 十个挑战；在您亲自完成之前，加载时、来自预设或来自学习揭示时，没有挑战会通过。</p></section>
+    <div id="lab-root"></div>
+  </main>
+  <script type="module" src="single-layer-region.js"></script>
+<footer class="site-footer">第 04 实验 · 单层区域（宽度）——“用于 EDA 的版图模式匹配”课程的一部分，来自 <a href="https://github.com/yongfu-li/eda-learning">EDA Algorithms Platform</a>（CC BY 4.0）。</footer>
+</body>
+</html>

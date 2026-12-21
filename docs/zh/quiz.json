@@ -1,0 +1,110 @@
+{
+  "id": "module01-05-single-layer-region",
+  "title": "",
+  "items": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "在标准芯片上，match_width 跨所有图层返回多少个宽度标记？",
+      "choices": [
+        "0",
+        "1",
+        "2",
+        "5"
+      ],
+      "answer": 1,
+      "explain": "只有 D 违规（thin 1 < min_width[M1] 3）；A（thin 4）、B（thin 3 = 限制）、C（M2，thin 4）和 V（VIA，thin 2 = 限制）全部通过，因此恰好 1 个标记（检查器：match/canonical_all）。"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "在标准芯片上，哪个图形获得宽度标记？",
+      "choices": [
+        "A",
+        "B",
+        "D",
+        "V"
+      ],
+      "answer": 2,
+      "explain": "D 在 M1 上是 1x6：thin = min(1, 6) = 1 < min_width[M1] 3，因此唯一的标记在 D 上（检查器：match/canonical_all，quiz/q2 会重新计算）。"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": "在标准芯片上，图层 M1 的 min_width 是多少？",
+      "choices": [
+        "2",
+        "3",
+        "4",
+        "1"
+      ],
+      "answer": 1,
+      "explain": "tiny_patterns.json 的规则块将 min_width M1 设为 3（检查器：quiz/q3 从 JSON 中重新计算）。"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "D 在 M1 上是 1x6。它的宽度标记携带什么值？",
+      "choices": [
+        "6",
+        "1",
+        "3",
+        "7"
+      ],
+      "answer": 1,
+      "explain": "标记值是 thin = min(w, h) = min(1, 6) = 1，而不是高度 6，也不是面积 6（检查器：func/thin_D、match/canonical_all）。"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "B 在 M1 上是 4x3，min_width[M1] 为 3。B 会产生宽度标记吗？",
+      "choices": [
+        "是：thin 3 < 限制 3",
+        "否：thin 3 等于限制 3，相等通过",
+        "是：面积 12 > 3",
+        "否：B 在 M2 上"
+      ],
+      "answer": 1,
+      "explain": "比较是严格的（thin < 限制）；B 的 thin = min(4, 3) = 3 等于限制 3，所以 B 通过（检查器：match/canonical_all，quiz/q5 重新计算 thin 和限制）。"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": "ex_area_pitfall.json：G 在 M1 上是 1x100（面积 100），min_width[M1] 为 3。match_width 返回什么？",
+      "choices": [
+        "无标记：面积 100 通过",
+        "一个值为 100 的标记",
+        "一个值为 1 的标记",
+        "两个标记"
+      ],
+      "answer": 2,
+      "explain": "度量是 thin = min(w, h) = min(1, 100) = 1，而不是面积：1 < 3 违规，因此一个值为 1 的标记（检查器：match/ex_area_pitfall、match/p2_area_pitfall）。"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": "ex_per_layer.json：P 在 M1 上（thin 4），Q 在 M2 上（thin 4）；min_width 为 {M1: 3, M2: 5}。哪个图形被标记，以及使用哪个限制？",
+      "choices": [
+        "P，使用限制 3",
+        "Q，使用 M2 自身的限制 5",
+        "两个都使用限制 3",
+        "都不"
+      ],
+      "answer": 1,
+      "explain": "每个图形都按其自身图层的限制判定：P（M1）4 >= 3 通过，尽管它会在 M2 的 5 下失败；Q（M2）使用 M2 自身的限制 5 被标记（检查器：match/ex_per_layer、match/p3_per_layer）。"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "prompt": "一个图形位于没有 min_width 规则的图层上。会发生什么？",
+      "choices": [
+        "它以限制 0 被标记",
+        "它被跳过：无标记",
+        "它使匹配器崩溃",
+        "它使用 M1 的限制"
+      ],
+      "answer": 1,
+      "explain": "没有 min_width 条目的图层被跳过：不存在限制，因此无法产生标记（检查器：match/p4_no_rule、match/ex_no_rule，quiz/q8 会重新计算）。"
+    }
+  ]
+}

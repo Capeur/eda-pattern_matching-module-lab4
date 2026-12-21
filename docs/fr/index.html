@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 04 — Région d'une seule couche (largeur) · Reconnaissance de motifs pour l'EDA</title>
+  <meta name="description" content="Lab 04 du cours Reconnaissance de motifs pour l'EDA : juger une seule forme par rapport à la règle min_width de sa couche — thin = min(w, h), pas l'aire — raconté en cinq courtes leçons animées, avec un lab de navigateur interactif, un vérificateur Python et un quiz.">
+  <link rel="alternate" hreflang="en" href="../index.html">
+  <link rel="alternate" hreflang="zh" href="../zh/index.html">
+  <link rel="preload" href="../fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../page.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <span class="crumb">Reconnaissance de motifs pour l'EDA · <strong>Lab 04</strong></span>
+      <nav class="toc" aria-label="Sur cette page">
+        <a href="#lessons">Leçons</a>
+        <a href="#lab">Lab interactif</a>
+        <a href="#implement">Implémenter</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#transcript">Transcription</a>
+      <nav class="langs" aria-label="Langue" data-cur="fr" data-base="../">
+        <a href="../index.html" data-lang="en" hreflang="en" lang="en">EN</a>
+        <a href="../fr/index.html" data-lang="fr" hreflang="fr" lang="fr" class="on">FR</a>
+        <a href="../zh/index.html" data-lang="zh" hreflang="zh" lang="zh">中文</a>
+      </nav>
+        <button type="button" id="theme-toggle" class="theme-toggle" data-dark="Sombre" data-light="Clair" aria-label="Changer le thème clair / sombre" title="Thème clair / sombre (mémisé ; s'applique aussi aux leçons et au lab)">Sombre</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">Lab 04 · Reconnaissance de motifs</p>
+        <h1>Région d'une seule couche (largeur)</h1>
+        <p class="lead">Le Lab 03 comparait des paires de formes pour l'espace. Ce lab examine une seule forme : un rectangle est trop thin quand son côté le plus petit — son thin, min(width, height), jamais l'aire — passe sous la limite min_width de sa propre couche. Cinq formes sur trois couches, une règle par couche, et exactement un marqueur sur la puce canonique.</p>
+      </div>
+    </div>
+
+    <section id="lessons">
+    <div class="wrap wrap-wide">
+      <div class="card lessons-head">
+        <h2>Leçons animées</h2>
+        <p>Cinq courtes leçons, dessinées en direct dans le navigateur et racontées par une voix. La suivante démarre toute seule ; mettez en pause et devinez quand une question apparaît. La voix suit la langue de cette page, et le menu de sous-titres sous chaque leçon propose aussi les autres langues.</p>
+      </div>
+      <div class="card lessons-card">
+        <iframe class="lesson-player" src="lessons/index.html" title="Leçon animée" allow="autoplay" style="width:100%;border:0;min-height:700px"></iframe>
+      </div>
+      <script>
+addEventListener("message", (e) => { const f = document.querySelector(".lesson-player");
+  if (f && e.source === f.contentWindow && e.data && e.data.lessonPlayer && e.data.ev === "height") f.style.height = e.data.h + 16 + "px"; });
+      </script>
+    </div>
+  </section>
+
+    <div class="wrap">
+    <section id="lab">
+      <h2>Lab interactif</h2>
+      <div class="card lab-grid">
+        <a href="tools/single-layer-region/index.html"><img src="img/lab-starter.webp" loading="lazy" alt="Le lab de région d&#x27;une seule couche dans le navigateur : la puce avec ses cinq formes sur trois couches, le mesureur et le panneau des défis"></a>
+        <div>
+          <p>Lancez-le et jouez avec, directement dans le navigateur :</p>
+          <ul>
+            <li>Cliquez sur une forme de la puce (ou utilisez son bouton) : le mesureur affiche sa largeur, sa hauteur, thin = min(w, h) et le verdict par rapport à la limite de sa propre couche.</li>
+<li>Enregistrez vous-même les marqueurs — les défis vérifient votre liste enregistrée par rapport à la référence, jamais un bouton qui lance la correspondance à votre place.</li>
+<li>Faites glisser le curseur min_width et observez les verdicts basculer ; lisez la table de trace par forme et la relecture de la correspondance, une forme à la fois.</li>
+<li>Rien n&#x27;est conforme tant que vous ne le faites pas vous-même : au chargement, sur Start, depuis un préréglage ou depuis la révélation de l&#x27;étude, aucun défi n&#x27;est réussi.</li>
+          </ul>
+          <p>Dix défis, du niveau Intro au niveau Stretch, vérifient les mesures et les marqueurs que vous avez produits, pas le bouton que vous avez pressé. Modifier après la révélation de l'étude fausse la vue jusqu'à ce que vous reveniez au départ.</p>
+          <div class="btns"><a class="btn primary" href="tools/single-layer-region/index.html">Ouvrir le lab</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="implement">
+      <h2>Implémenter (Track A)</h2>
+      <p>Écrivez vous-même <code>width</code>, <code>height</code>, <code>thin</code> et <code>match_width</code>, d'après les règles écrites, et vérifiez-les par rapport aux valeurs de référence. Les commandes ci-dessous s'exécutent dans le <a href="https://github.com/yongfu-li/eda-learning">dépôt du cours</a>, depuis <code>courses/learn_pattern_matching/module01-05-single-layer-region/</code>.</p>
+      <div class="files">
+        <a href="../examples/tiny_patterns.json" download><code>tiny_patterns.json</code><small>La puce canonique : cinq formes sur trois couches (M1, M2, VIA) et les règles min_width</small></a>
+<a href="../examples/width_check.py" download><code>width_check.py</code><small>Auto-vérification de référence ; --impl vérifie votre code, --vs-node compare avec JavaScript, --json écrit les données des leçons</small></a>
+<a href="../examples/ex_equal_limit.json" download><code>ex_equal_limit.json</code><small>thin == limite est conforme (la comparaison est stricte)</small></a>
+<a href="../examples/ex_area_pitfall.json" download><code>ex_area_pitfall.json</code><small>Une forme 1×100 : aire 100, thin 1 — l&#x27;aire est la mauvaise métrique</small></a>
+<a href="../examples/ex_per_layer.json" download><code>ex_per_layer.json</code><small>Chaque forme est jugée uniquement par la limite de sa propre couche</small></a>
+<a href="../examples/ex_no_rule.json" download><code>ex_no_rule.json</code><small>Une couche sans règle min_width est ignorée</small></a>
+<a href="../examples/ex_input_order.json" download><code>ex_input_order.json</code><small>Les marqueurs sont émis dans l&#x27;ordre des formes d&#x27;entrée</small></a>
+<a href="../examples/ex_limit_flip.json" download><code>ex_limit_flip.json</code><small>Passez la limite M1 à 5 : trois marqueurs A, B, D</small></a>
+      </div>
+      <div class="card md">
+        <h1>Exemples — Lab 04 : région monocouche (largeur)</h1>
+<p><strong>Objectif.</strong> Étant donné des rectangles sur des couches nommées et une règle <code>min_width</code> par couche, juger <strong>chaque forme seule</strong> : une région dont la plus petite étendue <code>min(w, h)</code> est inférieure au <code>min_width</code> de sa couche produit un <strong>marqueur de largeur</strong>. Le Lab 03 comparait des paires de formes pour l'espace ; ce lab ne regarde qu'UNE forme seule — il n'y a pas de paires ici. Sur la puce canonique (<code>examples/tiny_patterns.json</code>, introduite au Lab 02 — comme vous l'avez vu là, chaque rectangle a quatre arêtes), la réponse est exactement <strong>un</strong> marqueur : sur <strong>D</strong>, valeur <strong>1</strong>, limite <strong>3</strong>. Le marqueur utilise le même schéma que les marqueurs d'espace du Lab 03 (<code>{type, layer, shapes, value, limit}</code>) — référencé ici en une phrase, jamais réenseigné.</p>
+<p>Tout ce qui suit est produit par le vérificateur ; lancez-le vous-même :</p>
+<pre><code class="language-bash">python3 examples/width_check.py --show        # every table, with full detail
+python3 examples/width_check.py --vs-node     # + 0-DELTA parity vs the JS core
+</code></pre>
+<h2>API (ce qu'il faut implémenter)</h2>
+<pre><code class="language-python">def width(s) -&gt; int:
+    &quot;&quot;&quot;w = s['x1'] - s['x0'].&quot;&quot;&quot;
+
+def height(s) -&gt; int:
+    &quot;&quot;&quot;h = s['y1'] - s['y0'].&quot;&quot;&quot;
+
+def thin(s) -&gt; int:
+    &quot;&quot;&quot;Region thinness: min(width(s), height(s)) — NOT the area.&quot;&quot;&quot;
+
+def match_width(shapes, min_width, layer=None) -&gt; list[dict]:
+    &quot;&quot;&quot;All width markers (see the exact rules below); layer=None means all layers.&quot;&quot;&quot;
+</code></pre>
+<p>Les formes sont des dictionnaires <code>{"id", "layer", "x0", "y0", "x1", "y1"}</code> (coordonnées entières — le vérificateur rejette les entrées non entières). <code>min_width</code> associe un nom de couche à une limite, par ex. <code>{"M1": 3, "M2": 3, "VIA": 2}</code>. Vérifiez votre fichier avec <code>python3 examples/width_check.py --impl my_impl.py</code> ; les fonctions manquantes sont signalées <code>SKIP</code>.</p>
+<h2>Les règles exactes</h2>
+<ol>
+<li><strong>Une forme à la fois.</strong> La largeur est une propriété intrinsèque par forme ; aucune paire n'existe ici.</li>
+<li><strong>thin = min(w, h)</strong>, avec <code>w = x1 - x0</code> et <code>h = y1 - y0</code>. <strong>Pas l'aire</strong> : une forme 1×100 a une aire de 100 mais un thin de 1, et enfreint.</li>
+<li><strong>Recherche de la limite par couche.</strong> <code>limit = min_width[shape["layer"]]</code> ; une forme n'est <strong>jamais</strong> jugée par la limite d'une autre couche.</li>
+<li><strong>Pas de règle, pas de marqueur.</strong> Une forme dont la couche n'a pas d'entrée <code>min_width</code> est ignorée.</li>
+<li><strong>Comparaison stricte.</strong> Un marqueur n'est produit que lorsque <code>thin &lt; limit</code> ; <code>thin == limit</code> <strong>est conforme</strong> (B canonique : thin 3 contre le 3 de M1 ; V : thin 2 contre le 2 de VIA).</li>
+<li><strong>Schéma du marqueur.</strong> <code>{"type": "width", "layer": layer, "shapes": [id], "value": thin, "limit": limit}</code> — le même schéma de marqueur que les marqueurs d'espace du Lab 03.</li>
+<li><strong>Ordre des formes en entrée.</strong> Les marqueurs sont émis dans l'ordre des formes en entrée ; un filtre <code>layer</code> optionnel restreint l'exécution à une couche. Pas de départage : l'ordre est exactement l'ordre d'entrée.</li>
+<li><strong>Coordonnées entières.</strong> L'entrée non entière est rejetée d'emblée (l'instance canonique ne contient que des entiers, ce qui garde les jumeaux Python et JS à valeur égale).</li>
+</ol>
+<h2>Pseudocode</h2>
+<pre><code class="language-text">match_width(shapes, min_width, layer=None):
+    markers = []
+    for s in shapes, in input order:              # one shape at a time; no pairs
+        if layer is not None and s.layer != layer: continue   # optional layer filter
+        limit = min_width[s.layer]                # the shape's OWN layer limit
+        if limit is missing: continue             # no rule -&gt; skipped
+        thin = min(s.x1 - s.x0, s.y1 - s.y0)      # NOT the area
+        if thin &lt; limit:                          # strict: thin == limit passes
+            markers.append({type: &quot;width&quot;, layer: s.layer,
+                            shapes: [s.id], value: thin, limit: limit})
+    return markers                                # input shape order; no tie-break
+</code></pre>
+<h2>Tables de référence (copiées de <code>python3 examples/width_check.py --show</code> et <code>--json</code>)</h2>
+<p>Puce canonique (<code>tiny_patterns.json</code>) : A M1 (2,2)-(10,6) · B M1 (11,2)-(15,5) · D M1 (18,2)-(19,8) ·
+C M2 (4,8)-(14,12) · V VIA (5,3)-(7,5) ; <code>min_width</code> {M1: 3, M2: 3, VIA: 2}.</p>
+<p>Mesures par forme (la table de trace, issue de <code>width_check.py --json</code> → <code>measurements</code>) :</p>
+<table>
+<thead>
+<tr>
+<th>Forme</th>
+<th>Couche</th>
+<th>w</th>
+<th>h</th>
+<th>thin = min(w,h)</th>
+<th>limite</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>M1</td>
+<td>8</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>conforme</td>
+</tr>
+<tr>
+<td>B</td>
+<td>M1</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>conforme (égalité)</td>
+</tr>
+<tr>
+<td>D</td>
+<td>M1</td>
+<td>1</td>
+<td>6</td>
+<td>1</td>
+<td>3</td>
+<td><strong>violation</strong></td>
+</tr>
+<tr>
+<td>C</td>
+<td>M2</td>
+<td>10</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>conforme</td>
+</tr>
+<tr>
+<td>V</td>
+<td>VIA</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>conforme (égalité)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Attendu</th>
+<th>Pourquoi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>match/canonical_all</code></td>
+<td>exactement 1 marqueur <code>{type: width, layer: M1, shapes: [D], value: 1, limit: 3}</code></td>
+<td>seule D enfreint (vérificateur <code>func/thin_D</code>)</td>
+</tr>
+<tr>
+<td><code>match/canonical_m1</code></td>
+<td>même unique marqueur D</td>
+<td>filtre de couche M1</td>
+</tr>
+<tr>
+<td><code>match/canonical_m2</code></td>
+<td><code>[]</code></td>
+<td>C (M2) thin 4 ≥ 3</td>
+</tr>
+<tr>
+<td><code>match/canonical_via</code></td>
+<td><code>[]</code></td>
+<td>V (VIA) thin 2 == 2 : l'égalité est conforme</td>
+</tr>
+<tr>
+<td><code>match/canonical_reversed</code></td>
+<td>même unique marqueur D</td>
+<td>l'entrée inversée ne change rien (règle par forme)</td>
+</tr>
+<tr>
+<td><code>match/p1_equal_limit</code></td>
+<td>1 marqueur <code>[F]</code> valeur <strong>2</strong> limite 3</td>
+<td>E thin 3 == 3 est conforme (strict <code>&lt;</code>) ; F thin 2 &lt; 3 est signalé</td>
+</tr>
+<tr>
+<td><code>match/p2_area_pitfall</code></td>
+<td>1 marqueur <code>[G]</code> valeur <strong>1</strong></td>
+<td>G fait 1×100 : une aire de 100 passerait, thin 1 enfreint</td>
+</tr>
+<tr>
+<td><code>match/p3_per_layer</code></td>
+<td>1 marqueur <code>[Q]</code> valeur 2 limite 3</td>
+<td>P (VIA, thin 2 == 2 de VIA) est conforme ; Q (M1) est jugé par le 3 de M1, jamais par celui de VIA</td>
+</tr>
+<tr>
+<td><code>match/p4_no_rule</code></td>
+<td><code>[]</code></td>
+<td>R est sur M3 (sans règle) : ignoré, bien que thin 1 enfreindrait toute limite</td>
+</tr>
+<tr>
+<td><code>match/p5_input_order</code></td>
+<td>2 marqueurs <code>[Z]</code> v1 puis <code>[Y]</code> v2</td>
+<td>l'ordre de la liste = ordre des formes en entrée</td>
+</tr>
+<tr>
+<td><code>match/p5_reversed</code></td>
+<td>2 marqueurs <code>[Y]</code> v2 puis <code>[Z]</code> v1</td>
+<td>l'entrée inversée inverse la liste</td>
+</tr>
+<tr>
+<td><code>match/p6_wide_flat</code></td>
+<td>1 marqueur <code>[W]</code> valeur 2</td>
+<td>w 10, h 2 → thin 2 (détecte les implémentations qui ne regardent que w)</td>
+</tr>
+<tr>
+<td><code>match/p7_tall_thin</code></td>
+<td>1 marqueur <code>[T]</code> valeur 2</td>
+<td>w 2, h 10 → thin 2 (détecte les implémentations qui ne regardent que h)</td>
+</tr>
+</tbody>
+</table>
+<p>Tables de fonctions (<code>func/*</code>) : width A 8 · B 4 · D 1 · C 10 · V 2 · G 1 · W 10 · T 2 ; height A 4 ·
+B 3 · D 6 · C 4 · V 2 · G 100 · W 2 · T 10 ; thin = min des deux par forme (G : min(1, 100) = 1 —
+l'aire 100 est la mauvaise métrique).</p>
+<p>Fichiers d'exemples supplémentaires (chacun inverse exactement une idée ; tous dans <code>examples/</code>) :</p>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Idée</th>
+<th>Résultat du vérificateur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ex_equal_limit.json</code></td>
+<td>thin == limit est conforme</td>
+<td>1 marqueur <code>[F]</code> valeur 2 limite 3 (E thin 3 == 3 est conforme)</td>
+</tr>
+<tr>
+<td><code>ex_area_pitfall.json</code></td>
+<td>l'aire est la mauvaise métrique</td>
+<td>1 marqueur <code>[G]</code> valeur 1 (1×100, aire 100)</td>
+</tr>
+<tr>
+<td><code>ex_per_layer.json</code></td>
+<td>la limite de sa propre couche uniquement</td>
+<td>1 marqueur <code>[Q]</code> valeur 4 limite <strong>5</strong> (P sur M1 est conforme 4 ≥ 3 bien qu'il échouerait à la 5 de M2)</td>
+</tr>
+<tr>
+<td><code>ex_no_rule.json</code></td>
+<td>couche sans règle ignorée</td>
+<td>1 marqueur <code>[S]</code> valeur 1 (R sur M3 ignoré)</td>
+</tr>
+<tr>
+<td><code>ex_input_order.json</code></td>
+<td>ordre des formes en entrée</td>
+<td>2 marqueurs <code>[Z]</code> v1, <code>[Y]</code> v2</td>
+</tr>
+<tr>
+<td><code>ex_limit_flip.json</code></td>
+<td>la limite inverse les verdicts</td>
+<td>min_width M1 = 5 → 3 marqueurs <code>[A]</code> v4, <code>[B]</code> v3, <code>[D]</code> v1 (ordre d'entrée)</td>
+</tr>
+</tbody>
+</table>
+<p>Le compromis min_width (l'idée du curseur), formes canoniques, depuis <code>sweep/limit_sweep</code>
+(M2 reste 3, VIA reste 2) :</p>
+<table>
+<thead>
+<tr>
+<th>min_width.M1</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>marqueurs</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>(Les thin de M1 sont A 4, B 3, D 1 : une forme enfreint exactement lorsque son thin &lt; la limite. C et V ne sont jamais signalés dans cette plage.)</p>
+<h2>À essayer</h2>
+<pre><code class="language-bash"># full self-check with every table in detail
+python3 examples/width_check.py --show
+
+# check your own implementation (SKIP = function not written yet)
+python3 examples/width_check.py --impl my_impl.py
+
+# 0-DELTA parity with the browser lab's JavaScript core (node required)
+python3 examples/width_check.py --vs-node
+
+# the lesson-animator pattern-scene data file (Stage 5b --data input)
+python3 examples/width_check.py --json &gt; /tmp/pattern-data.json
+python3 examples/width_check.py --json --data examples/ex_limit_flip.json
+
+# proof the tables bite: each wrong/ file must FAIL (exit code 1)
+python3 examples/width_check.py --impl examples/wrong/wrong_area_metric.py
+python3 examples/width_check.py --impl examples/wrong/wrong_constant_answer.py
+</code></pre>
+<p>La galerie <code>examples/wrong/</code> — chaque fichier enfreint exactement une règle et le vérificateur la détecte
+(comptes FAIL mesurés en lançant <code>--impl</code> sur chaque fichier) :</p>
+<table>
+<thead>
+<tr>
+<th>Fichier erroné</th>
+<th>Défaut</th>
+<th>Détecté par (mesuré)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wrong_area_metric.py</code></td>
+<td>thin = aire (w×h)</td>
+<td>16 tables match + 8 <code>func/thin_*</code> + <code>limit_sweep</code> + quiz q1, q2, q4–q7 (31 FAIL)</td>
+</tr>
+<tr>
+<td><code>wrong_equal_fails.py</code></td>
+<td><code>thin &lt;= limit</code> produit des marqueurs</td>
+<td><code>canonical_all/m1/via/reversed</code>, <code>p1_equal_limit</code>, <code>p3_per_layer</code>, <code>ex_equal_limit</code>, <code>limit_sweep</code>, quiz q1, q2 (10 FAIL)</td>
+</tr>
+<tr>
+<td><code>wrong_cross_layer_limit.py</code></td>
+<td>chaque forme jugée par la limite de M1</td>
+<td><code>canonical_all/via/reversed</code>, <code>p3_per_layer</code>, <code>p4_no_rule</code>, <code>ex_per_layer</code>, <code>ex_no_rule</code>, <code>limit_sweep</code>, quiz q1, q2, q7, q8 (12 FAIL)</td>
+</tr>
+<tr>
+<td><code>wrong_no_rule_flags.py</code></td>
+<td>couche sans règle traitée comme limite 999</td>
+<td><code>p4_no_rule</code>, <code>ex_no_rule</code>, quiz q8 (3 FAIL)</td>
+</tr>
+<tr>
+<td><code>wrong_input_order.py</code></td>
+<td>marqueurs triés par identifiant de forme</td>
+<td><code>p5_input_order</code>, <code>ex_input_order</code> (2 FAIL)</td>
+</tr>
+<tr>
+<td><code>wrong_constant_answer.py</code></td>
+<td>réponse dorée mémorisée, entrées ignorées</td>
+<td>toutes les tables non canoniques : 8 sondes + 6 exemples + <code>canonical_m2/via</code> + <code>limit_sweep</code> + quiz q7, q8 (19 FAIL) ; passe <code>canonical_all</code> par construction — c'est le piège</td>
+</tr>
+<tr>
+<td><code>wrong_uses_width_only.py</code></td>
+<td>thin = w uniquement</td>
+<td><code>p6_wide_flat</code>, <code>ex_limit_flip</code>, <code>func/thin_A/B/C/W</code>, <code>limit_sweep</code>, quiz q5 (8 FAIL) ; passe les tables canoniques parce que le w de D == thin == 1 — c'est le piège</td>
+</tr>
+<tr>
+<td><code>wrong_mutates_input.py</code></td>
+<td>trie/réécrit les formes de l'appelant</td>
+<td>le contrôle d'intégrité de l'entrée sur 7 tables match (<code>canonical_*</code>, <code>p5_input_order</code>, <code>ex_input_order</code>) — un contrôle qui change l'état n'est pas un contrôle</td>
+</tr>
+</tbody>
+</table>
+<h2>Invites de départ (demandez <em>pourquoi</em>)</h2>
+<ul>
+<li>Expliquez en une phrase pourquoi D (1×6) produit un marqueur alors que B (4×3) n'en produit pas.</li>
+<li>Pourquoi <code>ex_area_pitfall.json</code> signale-t-il une forme dont l'aire est 100 ?</li>
+<li>Pourquoi B est-il conforme à thin 3 exactement contre une limite 3 — et que changerait une comparaison <code>&lt;=</code> ?</li>
+<li>Sur <code>ex_per_layer.json</code>, pourquoi P (thin 4) est-il sûr sur M1 mais Q (thin 4) est-il signalé sur M2 ?</li>
+<li>Que devient une forme sur une couche sans règle <code>min_width</code> — et pourquoi est-il plus sûr de l'ignorer que de deviner une limite ?</li>
+<li>Sur <code>ex_limit_flip.json</code>, quelles formes enfreignent à min_width 3, à 4, et à 5 ? Pourquoi ?</li>
+</ul>
+<h2>Lab suivant</h2>
+<p>Vérifier chaque forme une par une est un travail manuel — le Lab 05 le systématise avec des événements
+scanline enter/leave triés par x.</p>
+      </div>
+    </section>
+
+    <section id="quiz">
+      <h2>Quiz</h2>
+      <p>8 questions rapides sur ce lab. Choisissez une réponse pour chacune, puis vérifiez.</p>
+      <div class="card quiz" id="quiz-root"
+           data-check="Vérifier mes réponses" data-reset="Réinitialiser" data-pass="réussi"
+           data-fail="réessayez" data-true="Vrai" data-false="Faux"></div>
+      <script type="application/json" id="quiz-data">{"id": "module01-05-single-layer-region", "title": "", "items": [{"id": "q1", "type": "multiple_choice", "prompt": "Sur la puce canonique, combien de marqueurs de largeur match_width retourne-t-il toutes couches confondues ?", "choices": ["0", "1", "2", "5"], "answer": 1, "explain": "Seule D enfreint (thin 1 < min_width[M1] 3) ; A (thin 4), B (thin 3 = limite), C (M2, thin 4) et V (VIA, thin 2 = limite) sont tous conformes, donc exactement 1 marqueur (vérificateur : match/canonical_all)."}, {"id": "q2", "type": "multiple_choice", "prompt": "Quelle forme reçoit le marqueur de largeur sur la puce canonique ?", "choices": ["A", "B", "D", "V"], "answer": 2, "explain": "D fait 1x6 sur M1 : thin = min(1, 6) = 1 < min_width[M1] 3, donc l'unique marqueur porte sur D (vérificateur : match/canonical_all, quiz/q2 le recalcule)."}, {"id": "q3", "type": "multiple_choice", "prompt": "Quelle est la min_width de la couche M1 sur la puce canonique ?", "choices": ["2", "3", "4", "1"], "answer": 1, "explain": "Le bloc de règles de tiny_patterns.json fixe min_width M1 = 3 (vérificateur : quiz/q3 le recalcule depuis le JSON)."}, {"id": "q4", "type": "multiple_choice", "prompt": "D fait 1x6 sur M1. Quelle valeur porte son marqueur de largeur ?", "choices": ["6", "1", "3", "7"], "answer": 1, "explain": "La valeur du marqueur est thin = min(w, h) = min(1, 6) = 1, et non la hauteur 6 ni l'aire 6 (vérificateur : func/thin_D, match/canonical_all)."}, {"id": "q5", "type": "multiple_choice", "prompt": "B fait 4x3 sur M1 et min_width[M1] vaut 3. B produit-il un marqueur de largeur ?", "choices": ["Oui : thin 3 < limite 3", "Non : thin 3 est égal à la limite 3, et l'égalité est conforme", "Oui : aire 12 > 3", "Non : B est sur M2"], "answer": 1, "explain": "La comparaison est stricte (thin < limite) ; le thin de B, min(4, 3) = 3, est égal à la limite 3, donc B est conforme (vérificateur : match/canonical_all, quiz/q5 recalcule thin et la limite)."}, {"id": "q6", "type": "multiple_choice", "prompt": "ex_area_pitfall.json : G fait 1x100 sur M1 (aire 100) et min_width[M1] vaut 3. Que retourne match_width ?", "choices": ["Aucun marqueur : l'aire 100 est conforme", "Un marqueur de valeur 100", "Un marqueur de valeur 1", "Deux marqueurs"], "answer": 2, "explain": "La métrique est thin = min(w, h) = min(1, 100) = 1, et non l'aire : 1 < 3 enfreint, donc un marqueur de valeur 1 (vérificateur : match/ex_area_pitfall, match/p2_area_pitfall)."}, {"id": "q7", "type": "multiple_choice", "prompt": "ex_per_layer.json : P est sur M1 (thin 4) et Q sur M2 (thin 4) ; min_width est {M1: 3, M2: 5}. Quelle forme est signalée, et avec quelle limite ?", "choices": ["P, avec la limite 3", "Q, avec la limite 5 propre à M2", "Les deux, avec la limite 3", "Aucune"], "answer": 1, "explain": "Chaque forme est jugée par la limite de SA PROPRE couche : P (M1) est conforme 4 >= 3 bien qu'il échouerait à la 5 de M2 ; Q (M2) est signalé avec la limite 5 propre à M2 (vérificateur : match/ex_per_layer, match/p3_per_layer)."}, {"id": "q8", "type": "multiple_choice", "prompt": "Une forme se trouve sur une couche qui n'a aucune règle min_width. Que lui arrive-t-il ?", "choices": ["Il est signalé avec la limite 0", "Il est ignoré : aucun marqueur", "Il fait planter le matcher", "Il utilise la limite de M1"], "answer": 1, "explain": "Une couche sans entrée min_width est ignorée : aucune limite n'existe, donc aucun marqueur ne peut être produit (vérificateur : match/p4_no_rule, match/ex_no_rule, quiz/q8 le recalcule)."}]}</script>
+    </section>
+
+    <section id="transcript">
+      <details class="card transcript">
+        <summary>Transcription complète de la narration</summary>
+        <h3>Une forme seule</h3><p>Le Lab 03 comparait des paires de formes pour l&#x27;espace. Ce lab examine une forme seule. Quel thin est trop petit ? Une région unique peut enfreindre une règle à elle seule. Une mauvaise forme peut faire échouer une puce entière. À la fin, vous saurez mesurer le thin et lire les marqueurs de largeur.</p>
+<h3>La même puce</h3><p>C&#x27;est la même puce que dans le Lab 02 et le Lab 03. Cinq rectangles sont posés sur trois couches. A, B et D sont sur M1. C est sur M2, et V est un via. Chaque couche garde sa propre couleur, donc les couches sont faciles à distinguer. Aucune paire n&#x27;est formée dans ce lab.</p>
+<h3>La règle de largeur</h3><p>Chaque couche peut avoir une règle de largeur minimale. On l&#x27;appelle min_width. Sur M1, la largeur minimale est trois. Sur M2, elle est aussi trois. Sur la couche via, elle est deux. Une forme trop thin enfreint la règle.</p>
+<h3>Largeur et hauteur</h3><p>Chaque rectangle a une largeur et une hauteur. La largeur est son extension horizontale. La hauteur est son extension verticale. Un carré a une largeur et une hauteur égales. Une règle de largeur doit regarder les deux nombres. Une forme est mesurée à la fois.</p>
+<h3>Pause et devinez</h3><p>Regardez D sur M1. D fait un de large et six de haut. La limite sur M1 est trois. Pause et devinez : D est-il trop thin pour M1 ?</p>
+<h3>Oui : D est trop thin</h3><p>Oui. D est trop thin. Sa largeur est un, et un est en dessous de trois. L&#x27;œil peut rater une forme thin sur une puce chargée. Mais juger une forme à l&#x27;œil n&#x27;est pas une méthode. Il nous faut une règle qui mesure chaque forme de la même façon.</p>
+<h3>Mesurer une forme</h3><p>Prenez une forme à la fois. Soustrayez son côté gauche de son côté droit. Cette différence est la largeur. Soustrayez son côté bas de son côté haut. Cette différence est la hauteur. Pour D, la largeur est un et la hauteur est six.</p>
+<h3>Le thin d&#x27;une forme</h3><p>Prenez maintenant le plus petit des deux nombres. Ce plus petit nombre s&#x27;appelle le thin de la forme. Le thin de D est un. C&#x27;est la largeur ici, car un est plus petit que six. Un long ruban est thin, aussi long soit-il. Le thin est une propriété de la forme seule.</p>
+<h3>Pas l&#x27;aire</h3><p>N&#x27;utilisez pas l&#x27;aire. L&#x27;aire multiplie la largeur par la hauteur. Une forme large d&#x27;un et haute de cent a une aire de cent. Pourtant, son thin vaut seulement un. L&#x27;aire grandit vite quand une forme s&#x27;allonge. Une grande aire peut cacher une forme très thin.</p>
+<h3>Pause et devinez</h3><p>Voici une forme large de quatre et haute de quatre. Son aire est seize. Pause et devinez : quel est son thin ?</p>
+<h3>Quatre</h3><p>Quatre. La largeur est quatre et la hauteur est quatre. Le plus petit des deux est quatre. Donc le thin est quatre. L&#x27;aire de seize était une diversion.</p>
+<h3>La comparaison</h3><p>Voici la comparaison qui décide de tout. Une forme enfreint la règle seulement quand son thin est plus petit que la limite. Si le thin est plus grand, la forme est conforme. Une seule comparaison est faite par forme. La limite vient de la couche de la forme.</p>
+<h3>Strictement plus petit</h3><p>La comparaison est stricte. Seul un thin plus petit enfreint la règle. Un thin exactement égal à la limite est conforme. L&#x27;égalité n&#x27;est pas une violation. Gardez cette rigueur à l&#x27;esprit pour la suite.</p>
+<h3>B est conforme par égalité</h3><p>Regardez B sur M1. B fait quatre de large et trois de haut. Le thin de B est trois. La limite sur M1 est trois. B se situe exactement à la limite. Trois égale trois, donc B est conforme.</p>
+<h3>V est conforme par égalité</h3><p>Le via V fait deux de large et deux de haut. Le thin de V est deux. La limite sur la couche via est deux. Deux égale deux, donc V est conforme aussi.</p>
+<h3>Pause et devinez</h3><p>Regardez A sur M1. A fait huit de large et quatre de haut. Pause et devinez : A enfreint-il la règle de largeur ?</p>
+<h3>Non : A est conforme</h3><p>Non. Le thin de A est quatre, et quatre est au-dessus de trois. Donc A est conforme. Aucun marqueur n&#x27;apparaît pour A. La limite elle-même mérite maintenant un regard de plus près. Chaque forme est jugée par la limite de sa propre couche.</p>
+<h3>La limite de votre propre couche</h3><p>C est sur M2. Le thin de C est quatre. La limite sur M2 est trois. Quatre est au-dessus de trois, donc C est conforme. Une limite de M2 n&#x27;est jamais appliquée à une forme sur M1.</p>
+<h3>Même forme, deux verdicts</h3><p>Deux formes identiques peuvent avoir des verdicts différents. Même largeur, même hauteur, même aire. Une forme de quatre par quatre est conforme sur M1, où la limite est trois. La toute même forme échoue sur M2 quand la limite de M2 est cinq. Seule la couche propre à la forme décide.</p>
+<h3>Pas de règle, pas de marqueur</h3><p>Certaines couches n&#x27;ont aucune règle de largeur. Une forme sur une telle couche est ignorée. Elle n&#x27;a ni mesure ni marqueur. Pas de règle veut dire pas de vérification. Sur notre puce, chaque couche a une règle.</p>
+<h3>Le marqueur</h3><p>Quand une forme enfreint la règle, le matcher enregistre un marqueur. Le marqueur a la même forme que les marqueurs d&#x27;espace du Lab 03. Il nomme le type, qui est width. Il nomme la couche et la forme unique. Il enregistre le thin et la limite. Une forme en infraction donne un marqueur.</p>
+<h3>Un marqueur sur cette puce</h3><p>Les formes sont vérifiées dans l&#x27;ordre où elles sont listées. Sur notre puce, exactement une forme enfreint la règle. Donc exactement un marqueur apparaît. Il nomme D, avec thin un et limite trois. Aucune autre forme n&#x27;a de marqueur. Ce marqueur unique est le résultat attendu par notre vérificateur.</p>
+<h3>Pause et devinez</h3><p>Augmentez maintenant la limite sur M1 à cinq. Pensez à chaque forme de M1. Pause et devinez : combien de marqueurs M1 obtient-il ?</p>
+<h3>Trois marqueurs</h3><p>Trois. Les trois formes sur M1 enfreignent à cinq. A enfreint aussi, car quatre est en dessous de cinq. B enfreint aussi, car trois est en dessous de cinq. D enfreint encore, car un est en dessous de cinq. Cela fait trois marqueurs au total.</p>
+<h3>Baissez-la encore</h3><p>Baissez la limite à trois, et seule D enfreint. À une limite d&#x27;un, même D est conforme. La limite décide à quel point la vérification est stricte. Augmentez-la, et plus de formes enfreignent. Baissez-la, et certaines formes sont de nouveau conformes.</p>
+<h3>À vous : le lab navigateur</h3><p>C&#x27;est à votre tour dans le lab navigateur. Cliquez une forme et lisez sa largeur et sa hauteur. La mesure apparaît dès que vous cliquez. Le badge de verdict vous dit conforme ou violation. Essayez D d&#x27;abord, puis B. Essayez ensuite C sur M2.</p>
+<h3>À vous : le curseur et la table</h3><p>Faites glisser le curseur min_width et observez les verdicts basculer. La table de trace liste chaque forme dans l&#x27;ordre d&#x27;entrée. Chaque ligne montre la largeur, la hauteur, le thin, la limite et le verdict. Observez une ligne basculer quand la limite bouge.</p>
+<h3>À vous : la piste Python</h3><p>Sur la piste Python, appelez la fonction match_width. Vérifiez qu&#x27;exactement un marqueur revient. Il doit nommer D, avec thin un et limite trois. Le vérificateur recalcule chaque réponse à partir des formes. Les mêmes règles s&#x27;appliquent dans les deux pistes.</p>
+<h3>Retenez</h3><p>Retenez. Le thin est le plus petit de la largeur et de la hauteur, pas l&#x27;aire. Un marqueur n&#x27;apparaît que quand le thin est en dessous de la limite. L&#x27;égalité est conforme. Chaque forme utilise la limite de sa propre couche. Une couche sans règle est ignorée.</p>
+<h3>Ce qui vient ensuite</h3><p>Vérifier chaque forme une par une est un travail manuel. Le Lab 05 le systématise avec des événements scanline, triés par position. La méthode change, pas les règles. Suivant : le balayage scanline.</p>
+      </details>
+    </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">Lab 04 du cours Reconnaissance de motifs pour l'EDA, de la <a href="https://github.com/yongfu-li/eda-learning">plateforme EDA Algorithms</a> (CC BY 4.0). Version de revue, pas encore fusionnée dans le dépôt du cours.</div>
+  </footer>
+  <script>
+    // Light/Dark theme: persisted in localStorage ("site-theme") and synced live into the same-origin
+    // lesson player, the lesson pages and the lab via the "storage" event (they carry the same bootstrap).
+    (function () {
+      var KEY = "site-theme", root = document.documentElement, btn = document.getElementById("theme-toggle");
+      function sysDark() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches; }
+      function apply(t) {
+        root.dataset.theme = t;
+        if (btn) btn.textContent = t === "dark" ? btn.dataset.light : btn.dataset.dark;
+      }
+      var t = null; try { t = localStorage.getItem(KEY); } catch (e) {}
+      apply(t === "dark" || t === "light" ? t : (sysDark() ? "dark" : "light"));
+      if (btn) btn.addEventListener("click", function () {
+        var next = root.dataset.theme === "dark" ? "light" : "dark";
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+        apply(next);   // the storage event flips the iframes; this page flips here
+      });
+      window.addEventListener("storage", function (e) {
+        if (e.key !== KEY) return;
+        var v = e.newValue;
+        apply(v === "dark" || v === "light" ? v : (sysDark() ? "dark" : "light"));
+      });
+    })();
+  </script>
+  <script>
+    // EN | FR | 中文: rewrite the URL language segment of the current page (subpath-safe: the segment sits
+    // right after the docs root given by data-base), keeping query and hash. The Light/Dark theme is kept
+    // because it lives in localStorage["site-theme"] and every page reads it back on load.
+    (function () {
+      var nav = document.querySelector("nav.langs");
+      if (!nav) return;
+      var cur = nav.dataset.cur;
+      nav.querySelectorAll("a[data-lang]").forEach(function (a) {
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          var t = a.dataset.lang;
+          var root = new URL(nav.dataset.base, location.href);
+          var rest = location.pathname.slice(root.pathname.length);
+          if (cur !== "en" && rest.indexOf(cur + "/") === 0) rest = rest.slice(cur.length + 1);
+          location.href = root.pathname + (t === "en" ? "" : t + "/") + rest + location.search + location.hash;
+        });
+      });
+    })();
+  </script>
+  <script src="../quiz.js"></script>
+</body>
+</html>

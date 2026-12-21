@@ -1,0 +1,154 @@
+{
+ "scene": "pattern",
+ "pageTitle": {
+  "en": "Lab 04 · Part 3 — The comparison",
+  "fr": "Lab 04 · partie 3 — La comparaison",
+  "zh": "实验 04 · 第 3 部分 — 比较"
+ },
+ "eyebrow": {
+  "en": "learn_pattern_matching · Lab 04 · animated lesson",
+  "fr": "learn_pattern_matching · Lab 04 · leçon animée",
+  "zh": "learn_pattern_matching · 实验 04 · 动画课程"
+ },
+ "title": {
+  "en": "The comparison",
+  "fr": "La comparaison",
+  "zh": "比较"
+ },
+ "lede": {
+  "en": "Four — the smaller of four and four. This part makes the comparison that decides everything: the thin against the limit, strictly smaller — and equality passes. Watch B and V pass by equality, then answer the pause-and-guess card.",
+  "fr": "Quatre — le plus petit de quatre et quatre. Cette partie fait la comparaison qui décide de tout : le thin face à la limite, strictement plus petit — et l'égalité passe. Regardez B et V passer par égalité, puis répondez à la carte pause-et-devinez.",
+  "zh": "4——4 和 4 中较小的一个。本部分进行决定一切的比较：thin 与限制相比，严格小于——而相等也通过。观看 B 和 V 因相等而通过，然后回答“暂停猜一猜”卡片。"
+ },
+ "anchors": {
+  "four":      { "slide": 11, "en": "Four",      "fr": "Quatre",     "zh": "四"     },
+  "smaller11": { "slide": 11, "en": "smaller",   "fr": "petit",      "zh": "较小"   },
+  "smaller12": { "slide": 12, "en": "smaller",   "fr": "petit",      "zh": "小于"   },
+  "larger":    { "slide": 12, "en": "larger",    "fr": "grand",      "zh": "更大"   },
+  "equal":     { "slide": 13, "en": "equal#0",   "fr": "égal#0",     "zh": "等于#0" },
+  "equality":  { "slide": 13, "en": "Equality",  "fr": "égalité",    "zh": "相等"   },
+  "look14":    { "slide": 14, "en": "Look",      "fr": "Regardez",   "zh": "看"     },
+  "exactly":   { "slide": 14, "en": "exactly",   "fr": "exactement", "zh": "恰好"   },
+  "via15":     { "slide": 15, "en": "via#0",     "fr": "via#0",      "zh": "过孔"   },
+  "limit15":   { "slide": 15, "en": "limit#0",   "fr": "limite#0",   "zh": "限制#0" },
+  "look16":    { "slide": 16, "en": "Look",      "fr": "Regardez",   "zh": "看"     },
+  "pauseQ":    { "slide": 16, "en": "Pause",     "fr": "Pause",      "zh": "暂停"   }
+ },
+ "pattern": {},
+ "initial": { "camera": "chip", "focus": "all", "markers": 0, "width": "none" },
+ "timeline": [
+  { "at": "@larger-0.4", "dim": 0.25 },
+  { "at": "@larger+2.6", "dim": 1 },
+  { "at": "@look14",     "camera": "B", "width": "B" },
+  { "at": "@via15",      "camera": "V", "width": "V" },
+  { "at": "@look16",     "camera": "A", "hl": ["A"], "width": "none" },
+  { "at": "@pauseQ-0.4", "dim": 0.25, "hl": [] }
+ ],
+ "show": [
+  { "show": "highlight", "from": "@look14", "to": "@via15",  "ids": ["B"] },
+  { "show": "highlight", "from": "@via15",  "to": "@look16", "ids": ["V"] },
+  { "show": "highlight", "from": "@look16", "to": "end",     "ids": ["A"] }
+ ],
+ "widgets": { "counter": { "x": 3, "y": 78 } },
+ "overlays": [
+  { "from": "@four", "to": "slide:12", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "**Four**", "fr": "**Quatre**", "zh": "**4**" },
+   "sub":  { "en": "{the smaller of four and four@smaller11}",
+             "fr": "{le plus petit de quatre et quatre@smaller11}",
+             "zh": "{4 和 4 中较小的一个@smaller11}" } },
+  { "from": "slide:12", "to": "@larger", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "The **comparison**", "fr": "La **comparaison**", "zh": "**比较**" } },
+  { "from": "@smaller12", "to": "slide:13", "x": 66, "y": 3, "type": "eq",
+   "text": { "en": "{thin < limit@smaller12}",
+             "fr": "{thin < limite@smaller12}",
+             "zh": "{thin < 限制@smaller12}" } },
+  { "from": "@larger", "to": "@larger+2.6", "type": "question", "q": 0 },
+  { "from": "slide:13", "to": "@equality", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "**Strictly** smaller", "fr": "**Strictement** plus petit", "zh": "**严格**小于" } },
+  { "from": "@equal", "to": "slide:14", "x": 62, "y": 3, "type": "eq",
+   "text": { "en": "{3 = 3: pass@equal}",
+             "fr": "{3 = 3 : conforme@equal}",
+             "zh": "{3 = 3：通过@equal}" } },
+  { "from": "@look14+1.4", "to": "slide:15", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "B passes by **equality**", "fr": "B passe par l'**égalité**", "zh": "B 因**相等**而通过" } },
+  { "from": "@exactly", "to": "slide:15", "x": 3, "y": 80, "type": "tag",
+   "text": { "en": "thin three = limit three", "fr": "thin trois = limite trois", "zh": "thin 3 = 限制 3" } },
+  { "from": "@via15+1.4", "to": "slide:16", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "V passes by **equality**", "fr": "V passe par l'**égalité**", "zh": "V 因**相等**而通过" } },
+  { "from": "@limit15", "to": "slide:16", "x": 3, "y": 80, "type": "tag",
+   "text": { "en": "VIA limit: two", "fr": "limite VIA : deux", "zh": "VIA 限制：2" } },
+  { "from": "@pauseQ", "to": "slide:16:end+0.3", "x": 0, "y": 15, "type": "bigq",
+   "text": { "en": "Does A **break** the rule?",
+             "fr": "A **enfreint**-il la règle ?",
+             "zh": "A 会**违反**规则吗？" } },
+  { "from": "slide:16:end+0.3", "to": "end", "type": "question" }
+ ],
+ "questions": [
+  { "at": "@larger",
+   "text": { "en": "A shape's thin **equals** the limit exactly. Does it break the rule?",
+             "fr": "Le thin d'une forme **égale** exactement la limite. Enfreint-il la règle ?",
+             "zh": "一个图形的 thin 恰好**等于**限制。它违反规则吗？" },
+   "hint": { "en": "The rule compares the thin with the limit.",
+             "fr": "La règle compare le thin à la limite.",
+             "zh": "规则把 thin 与限制进行比较。" },
+   "options": [
+    { "label": { "en": "No, equality passes", "fr": "Non, l'égalité passe", "zh": "不，相等也通过" },
+     "reply": { "en": "Right. Only a smaller thin breaks the rule.",
+                "fr": "Exact. Seul un thin plus petit enfreint la règle.",
+                "zh": "对。只有更小的 thin 才违反规则。" },
+     "correct": true },
+    { "label": { "en": "Yes, equal is too close", "fr": "Oui, égal c'est trop proche", "zh": "会，相等太接近了" },
+     "reply": { "en": "No. Only a smaller thin breaks the rule.",
+                "fr": "Non. Seul un thin plus petit enfreint la règle.",
+                "zh": "不对。只有更小的 thin 才违反规则。" } },
+    { "label": { "en": "Only on M2", "fr": "Seulement sur M2", "zh": "只有在 M2 层" },
+     "reply": { "en": "No. The strictness is the same on every layer.",
+                "fr": "Non. La rigueur est la même sur chaque couche.",
+                "zh": "不对。每一层的严格程度都一样。" } }
+   ] }
+ ],
+ "question": {
+  "at": "slide:16:end+0.3",
+  "text": { "en": "Does A **break** the width rule?",
+            "fr": "A **enfreint**-il la règle de largeur ?",
+            "zh": "A 会**违反**宽度规则吗？" },
+  "hint": { "en": "A is eight wide and four tall. The limit on M1 is three.",
+            "fr": "A fait huit de large et quatre de haut. La limite sur M1 est trois.",
+            "zh": "A 宽 8、高 4。M1 层的限制是 3。" },
+  "options": [
+   { "label": { "en": "No", "fr": "Non", "zh": "否" },
+    "reply": { "en": "Right. Its thin is four, over three. Part 4 looks at the limit.",
+               "fr": "Exact. Son thin est quatre, au-dessus de trois. La partie 4 regarde la limite.",
+               "zh": "对。它的 thin 是 4，大于 3。第 4 部分会看限制。" },
+    "correct": true,
+    "reaction": { "anim": { "kind": "pulse", "target": "A" } } },
+   { "label": { "en": "Yes", "fr": "Oui", "zh": "是" },
+    "reply": { "en": "No. Four is over three. Part 4 looks at the limit.",
+               "fr": "Non. Quatre est au-dessus de trois. La partie 4 regarde la limite.",
+               "zh": "不对。4 大于 3。第 4 部分会看限制。" },
+    "reaction": { "anim": { "kind": "shake", "target": "A" } } },
+   { "label": { "en": "Yes, because eight is large", "fr": "Oui, parce que huit est grand", "zh": "会，因为 8 很大" },
+    "reply": { "en": "No. The thin is four, the smaller side. Four is over three.",
+               "fr": "Non. Le thin est quatre, le plus petit côté. Quatre est au-dessus de trois.",
+               "zh": "不对。thin 是 4，是较短的边。4 大于 3。" },
+    "reaction": { "anim": { "kind": "shake", "target": "A" } } }
+  ]
+ },
+ "chapters": [
+  { "at": "start",    "title": { "en": "The answer",       "fr": "La réponse",              "zh": "答案"   } },
+  { "at": "slide:12", "title": { "en": "The comparison",   "fr": "La comparaison",          "zh": "比较"   } },
+  { "at": "slide:13", "title": { "en": "Strictly smaller", "fr": "Strictement plus petit",  "zh": "严格小于" } },
+  { "at": "slide:14", "title": { "en": "Equality",         "fr": "L'égalité",               "zh": "相等"   } }
+ ],
+ "claims": [
+  { "width": "B", "value": 3, "limit": 3 },
+  { "width": "V", "value": 2, "limit": 2 },
+  { "width": "A", "value": 4, "limit": 3 }
+ ],
+ "pausing": { "tail": 3.0 },
+ "note": {
+  "en": "Slides 11-16 of module01-05-single-layer-region. Data: examples/width_check.py --json on the canonical tiny_patterns.json (saved as lessons/part-3/width-check.json); the engine recomputes every marker from the shapes and rules. Width-only part (CURRICULUM_MAP Lab 04): no gap key, no space claims, no Lab 03 widget. Deviations from LESSON_PLANS.md are listed in lessons/part-3/README.md.",
+  "fr": "Diapositives 11-16 de module01-05-single-layer-region. Données : examples/width_check.py --json sur le tiny_patterns.json canonique (copie : lessons/part-3/width-check.json) ; le moteur recalcule chaque marqueur à partir des formes et des règles. Partie largeur uniquement (CURRICULUM_MAP Lab 04) : pas de clé gap, pas de revendication d'espace, pas de widget du Lab 03. Les écarts par rapport à LESSON_PLANS.md sont listés dans lessons/part-3/README.md.",
+  "zh": "module01-05-single-layer-region 的第 11-16 张幻灯片。数据：canonical tiny_patterns.json 上的 examples/width_check.py --json（副本：lessons/part-3/width-check.json）；引擎根据图形和规则重新计算每个标记。仅宽度部分（CURRICULUM_MAP Lab 04）：无 gap 键、无间距声明、无 Lab 03 的部件。相对 LESSON_PLANS.md 的偏差列在 lessons/part-3/README.md 中。"
+ }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "module01-05-single-layer-region",
+  "title": "",
+  "items": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "Sur la puce canonique, combien de marqueurs de largeur match_width retourne-t-il toutes couches confondues ?",
+      "choices": [
+        "0",
+        "1",
+        "2",
+        "5"
+      ],
+      "answer": 1,
+      "explain": "Seule D enfreint (thin 1 < min_width[M1] 3) ; A (thin 4), B (thin 3 = limite), C (M2, thin 4) et V (VIA, thin 2 = limite) sont tous conformes, donc exactement 1 marqueur (vérificateur : match/canonical_all)."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "Quelle forme reçoit le marqueur de largeur sur la puce canonique ?",
+      "choices": [
+        "A",
+        "B",
+        "D",
+        "V"
+      ],
+      "answer": 2,
+      "explain": "D fait 1x6 sur M1 : thin = min(1, 6) = 1 < min_width[M1] 3, donc l'unique marqueur porte sur D (vérificateur : match/canonical_all, quiz/q2 le recalcule)."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": "Quelle est la min_width de la couche M1 sur la puce canonique ?",
+      "choices": [
+        "2",
+        "3",
+        "4",
+        "1"
+      ],
+      "answer": 1,
+      "explain": "Le bloc de règles de tiny_patterns.json fixe min_width M1 = 3 (vérificateur : quiz/q3 le recalcule depuis le JSON)."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "D fait 1x6 sur M1. Quelle valeur porte son marqueur de largeur ?",
+      "choices": [
+        "6",
+        "1",
+        "3",
+        "7"
+      ],
+      "answer": 1,
+      "explain": "La valeur du marqueur est thin = min(w, h) = min(1, 6) = 1, et non la hauteur 6 ni l'aire 6 (vérificateur : func/thin_D, match/canonical_all)."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "B fait 4x3 sur M1 et min_width[M1] vaut 3. B produit-il un marqueur de largeur ?",
+      "choices": [
+        "Oui : thin 3 < limite 3",
+        "Non : thin 3 est égal à la limite 3, et l'égalité est conforme",
+        "Oui : aire 12 > 3",
+        "Non : B est sur M2"
+      ],
+      "answer": 1,
+      "explain": "La comparaison est stricte (thin < limite) ; le thin de B, min(4, 3) = 3, est égal à la limite 3, donc B est conforme (vérificateur : match/canonical_all, quiz/q5 recalcule thin et la limite)."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": "ex_area_pitfall.json : G fait 1x100 sur M1 (aire 100) et min_width[M1] vaut 3. Que retourne match_width ?",
+      "choices": [
+        "Aucun marqueur : l'aire 100 est conforme",
+        "Un marqueur de valeur 100",
+        "Un marqueur de valeur 1",
+        "Deux marqueurs"
+      ],
+      "answer": 2,
+      "explain": "La métrique est thin = min(w, h) = min(1, 100) = 1, et non l'aire : 1 < 3 enfreint, donc un marqueur de valeur 1 (vérificateur : match/ex_area_pitfall, match/p2_area_pitfall)."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "prompt": "ex_per_layer.json : P est sur M1 (thin 4) et Q sur M2 (thin 4) ; min_width est {M1: 3, M2: 5}. Quelle forme est signalée, et avec quelle limite ?",
+      "choices": [
+        "P, avec la limite 3",
+        "Q, avec la limite 5 propre à M2",
+        "Les deux, avec la limite 3",
+        "Aucune"
+      ],
+      "answer": 1,
+      "explain": "Chaque forme est jugée par la limite de SA PROPRE couche : P (M1) est conforme 4 >= 3 bien qu'il échouerait à la 5 de M2 ; Q (M2) est signalé avec la limite 5 propre à M2 (vérificateur : match/ex_per_layer, match/p3_per_layer)."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "prompt": "Une forme se trouve sur une couche qui n'a aucune règle min_width. Que lui arrive-t-il ?",
+      "choices": [
+        "Il est signalé avec la limite 0",
+        "Il est ignoré : aucun marqueur",
+        "Il fait planter le matcher",
+        "Il utilise la limite de M1"
+      ],
+      "answer": 1,
+      "explain": "Une couche sans entrée min_width est ignorée : aucune limite n'existe, donc aucun marqueur ne peut être produit (vérificateur : match/p4_no_rule, match/ex_no_rule, quiz/q8 le recalcule)."
+    }
+  ]
+}

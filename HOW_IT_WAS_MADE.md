@@ -1,0 +1,150 @@
+# HOW_IT_WAS_MADE — eda-pattern_matching-module-lab4 (learn_pattern_matching Lab 04, single-layer region / min-width)
+
+Built 2026-12-21 by the auto-lab pipeline (Full-Auto) for course `learn_pattern_matching`,
+module `module01-05-single-layer-region`, tool `single-layer-region`, Lab 04 (website crumb
+`data-lab-crumb` verified), scene `pattern` (lesson-animator v5.9). Second lesson of the joint
+Lab 03+04 run (issue yongfu-li/eda-learning#87), built after Lab 03 was fully published, per the
+multi-lesson sequential rule. Teacher clone `eda-learning-lab04` was never committed or pushed.
+
+## 1. Skill & Engine Provenance
+
+- `~/.vibe/skills` git commit at publish time: **`583df12a12915394097adba9f13c585e1a2843d8`**
+  (this lab's Step 7 commit; parent `e3e0e13` Lab 03 Step 7, `1c7c546` lesson-animator 5.9
+  pattern scene, `792a0d0` SKILL.md description fix).
+- auto-lab gate version: standing gates 2026-12-15 + 2026-12-21 pre-flight checks + ZH-native
+  runner (Stage 5 builds `docs/zh/` shell + ZH lab strings + EN|FR|中文 switcher + ZH test
+  checks; Stage 5b builds ZH voice + ZH lesson pages + ZH player) — see
+  `~/.vibe/skills/auto-lab/SKILL.md` "Pre-flight checks".
+- lesson-animator **`VERSION = "5.9"`**, scene `pattern` (commit `1c7c546`).
+- Voices: Edge TTS `en-US-AndrewMultilingualNeural` / `fr-FR-RemyMultilingualNeural` /
+  `zh-CN-YunxiNeural`, all at `--rate=-4%`, word-exact WordBoundary timings, resumable
+  per-sentence cache (site repo `.cache/voice/`); EN/FR/ZH transcripts sentence-matched
+  (155 sentences each, verified per slide by `tools/check_sentences.py`).
+- Curriculum boundaries: `tools/pattern_matching-synthesis/CURRICULUM_MAP.md` (combined Gate 0
+  map for the joint run; Lab 04 row: owns per-shape `min(w,h)` vs `min_width`, width markers,
+  the area pitfall, per-layer limits; N−1 bridge from Lab 03's space markers; handoff hook to
+  Lab 05's scanline events; must not re-teach Lab 03 pair logic or ship its widgets).
+
+## 2. Phase-1 Audit Findings (Gate 0 — read-only, 2026-12-21)
+
+Full report: `tools/lab04-notes/GATE0_AUDIT.md` (joint Lab 03+04 audit; evidence
+`tools/lab03-notes/GATE0_PARITY_DUMPS/`; harness now at
+`~/.vibe/skills/auto-lab/scripts/gate0-harness/`).
+
+- **Parity:** 0 DELTA on canonical match outputs (shared core with Lab 03); 7 DELTAs total,
+  same set as Lab 03 (PY `GOLDENS.scan_events_m1=12` wrong — function returns 6; JS GOLDENS
+  missing `interaction_pairs`, `region_enclosure_ok_m1/fail_m2`; JS `geometryStats` missing
+  `areas/widths/heights`; 2 float value DELTAs from Python `int()` truncation — latent, canonical
+  JSON is integer-only; Stage 2 decided integer-only input). All integer edge probes identical
+  (touching gap 0 violates; strict projection overlap; equality at limit passes; `[left,right]`
+  ordering; input pair order; cross-layer never pairs).
+- **Anti-gaming (upstream `single-layer-region` tool): 8/8 challenges auto-passed** with zero
+  genuine learner edits (Start+Check and click-through; load-only 0/8 — Check disabled until
+  Start). Confirmed loopholes: `setup()` runs `api.matchWidth()` for the learner; the `golden`
+  challenge tests only a GOLDENS constant; the `sel` challenge's `check()` CALLS
+  `api.setSelected("D")` (state-mutating check); unguarded `getMarkers()[0]` crashes.
+- **Boundary leaks:** the upstream Lab 04 tool duplicated Lab 03's owned `Match space` action
+  (pair/projection-overlap widget) — removed in the rebuild; width-only scope enforced
+  (no `gap` key, no Pair bench mode, no space claims anywhere).
+- **Closure (verified by tests):** Stage 4 measured **0/10 auto-pass** on load/Start/Reset/
+  Reveal/Reveal+edit (vs 8/8 upstream); 8/8 tampered models caught; N+1 ban grep clean on all
+  four tool files; `test_model_vs_checker.py` 240 PASS 0 FAIL (0 DELTA vs the checker on all
+  tables/sweeps/traces/scans); `test_lab_playwright.py` 95 PASS 0 FAIL.
+
+## 3. Build Pipeline (exact commands)
+
+All stages ran as fresh `vibe --workdir <dir> --auto-approve --max-turns 150 -p <prompt>`
+sessions launched by `tools/run_lab.sh` (logs in `tools/lab04-notes/logs/`):
+
+```
+cd ~/Documents/3A/SJTU/VLSI_Mort/test2/tools
+MAX_TURNS=150 ./run_lab.sh --course learn_pattern_matching \
+  --module module01-05-single-layer-region --tool single-layer-region --lab 04 --scene pattern
+# stages 1-5 + 5b part 1 in one run; then per-part resumes after the outage (see below):
+MAX_TURNS=150 ./run_lab.sh ... --stage 5b --part 3   # (then --part 4, --part 5, --stage 6)
+```
+
+- **Gate 0:** joint read-only audit (lab-engineer subagent) with the reusable harness
+  (`probe_core.mjs`/`probe_core.py`/`diff_dumps.py`/`antigame_probe.py`).
+- **Stage 1:** `lab-upgrade/scripts/audit_lab.py` + `lint_transcript.py`, golden cross-checks vs
+  `platform/assets/pattern-matching-core.js` → module `UPGRADE_NOTES.md`.
+- **Stage 2:** `examples/width_check.py` (exact rules; `--show`, `--impl`, `--vs-node`, `--json`
+  emitting the pattern-scene data format, `--data`), `ex_*.json` traps, `wrong/*.py` defective
+  implementations, rewritten `EXAMPLES.md`/`quiz.json`/`CHECKLIST.md`/`README.md`.
+- **Stage 3:** `transcript.md` rewritten — 30 slides, 5 parts, 155 sentences, 1,168 spoken words,
+  lint 0 problems; `tools/lab04-notes/LESSON_PLANS.md`; `stage3_facts.py` (74 PASS).
+- **Stage 4:** `platform/tools/single-layer-region/` rebuilt as pure model + strings (EN/FR/ZH
+  same-shape) + UI on `createChallengeLab`; learner artifact = recorded marker list behind a
+  `userActed` gate; 10 challenges + 5 pure-view widgets; tests
+  `tests/test_model_vs_checker.py` + `tests/test_lab_playwright.py`.
+- **Stage 5 (ZH-native):** site repo from the lab7 template (`git init -b main`); trilingual
+  `build_site.py` building `docs/{,fr,zh/}` (page + lab each), EN|FR|中文 switcher on every shell,
+  Light/Dark toggle on `localStorage["site-theme"]` with storage-event sync, wide player wrap;
+  per-language lab strings copies with a recursive shape check (`tools/strings_shape.mjs`);
+  FR/ZH transcripts sentence-for-sentence (EN 155 = FR 155 = ZH 155).
+- **Stage 5b (5 parts, trilingual):** per part — `lessons/part-N/storyboard.json` with
+  en/fr/zh on every text and anchor (CJK anchors resolve like Latin ones) → silent drafts
+  (`draft_timing.py`) → `check_lesson.py` 0/0 → `voice_build.py` ×3 voices (cached retry loop)
+  → `subs_build.py` → final `docs/{,fr,zh/}lessons/part-N` (each carrying the other two
+  languages as `--subs`) → `check_lesson.py` 0/0 ×3 → `build_player.py` ×3 → `build_site.py` →
+  `test_site.py` + `test_lab_site.py`.
+- **edge-tts outage riding (2026-12-21 evening):** a sustained `NoAudioReceived` burst stalled
+  Part 2's voice synthesis (EN 5/27 cached). Resolution: three parallel persistent prefetch
+  loops (one per language, slides 6-30) using `prefetch_voice.py` (now shipped as
+  `lesson-animator/scripts/prefetch_voice.py` + `prefetch_loop.sh`), riding the outage until
+  ALL_CACHED; completeness verified independently by recomputing expected cache keys
+  (`sha1(voice|rate|text)[:16]`) from the transcripts (FR 127/127, ZH 127/127, EN 127/127).
+  Part 2 was then completed by running the session's scripted `build/part-2/post_prefetch.sh`
+  (voice_build ×3 from cache + words=exact assert + subs + 3 final builds + check_lesson 0/0 ×3)
+  plus players ×3 + site rebuild + both suites (298 / 428 checks, 0 failed), and the runner
+  resumed at `--stage 5b --part 3` (warm caches made parts 3-5 fast).
+- **Stage 6:** clone boundary check, rebuild, both suites re-run, `WHAT_CHANGED.md` +
+  `ai-workflow/README.md` written, `UPGRADE_NOTES.md` moved to `tools/lab04-notes/`.
+
+## 4. Verification Evidence (exact commands and recorded counts)
+
+| Check | Command | Result |
+|---|---|---|
+| Sentence parity | `~/eda-venv/bin/python -B tools/check_sentences.py` | 30 slides; EN 155 = FR 155 = ZH 155 per slide; clean, exit 0 |
+| Checker self-test | `python examples/width_check.py` (module) | 81 PASS, 0 FAIL, 0 DELTA (8 SKIP documented) |
+| JS-vs-Python parity | `python examples/width_check.py --vs-node` | 97 PASS, **0 DELTA** (13 probes + hardcoded-copy guards) |
+| Spoken-facts check | `python tools/lab04-notes/stage3_facts.py` | 74 PASS, 0 FAIL |
+| Lab model vs checker | `python platform/tools/single-layer-region/tests/test_model_vs_checker.py` | 240 PASS, 0 FAIL (8/8 tampers caught) |
+| Lab Playwright | `python platform/tools/single-layer-region/tests/test_lab_playwright.py` | 95 PASS, 0 FAIL (positives incl. real canvas clicks, 11 negatives, 5 widgets, purity, FR smoke) |
+| Anti-gaming invariant | inside both lab suites | **0/10** cleared on load/Start/Reset/Reveal/Reveal+edit (upstream was 8/8) |
+| Lesson pages (5 parts × 3 languages) | `python ~/.vibe/skills/lesson-animator/scripts/check_lesson.py docs/{,fr,zh}/lessons/part-N/index.html` | all 15 pages: **0 errors, 0 warnings**; claims all-equal; pattern data all-equal (dataDiffer 0); words=exact ×3 voices; CJK anchors resolve |
+| Site suite (final) | `python tools/test_site.py` (serve.py docs :8090) | **352 checks, 0 failed** (EN 108, FR 108, ZH 120, static 16; 5/5 parts ×3; part-1 auto-load; theme sync; trilingual switcher; subpath-safe links; 0 console errors) |
+| Lab site suite (final) | `python tools/test_lab_site.py` | **428 checks, 0 failed** (EN/FR/ZH; widgets; 0/N anti-gaming in all three languages) |
+| Lab strings shape | `node tools/strings_shape.mjs` × 3 copies | same shape (en, fr, zh) |
+| Clone boundaries | `git -C eda-learning-lab04 status --porcelain` | changes only in the module dir and tool dir; nothing committed |
+
+Per-part site-suite progression: 268 (part 1) → 298 (part 2, orchestrator-completed) → 316
+(part 3) → 352 (part 5/final). Total lesson audio: EN 9.4 min / FR 10.3 min / ZH 10.6 min.
+
+**Known cosmetic issue (documented, unfixed):** the pattern scene's verdict `badge()` sizes its
+rect with `text.length * 7.2 + 18`, so ZH (CJK) badge text overflows by a few px — present in
+parts 2-5 ZH pages, engine-level, recorded with the recommended fix in the lesson-animator
+CHANGELOG (not applied to avoid late-cycle layout churn).
+
+## 5. Skill Feedback Loop (Step 7)
+
+Folded back into `~/.vibe/skills` in commit **`583df12a12915394097adba9f13c585e1a2843d8`**
+("Step 7 (learn_pattern_matching Lab 04): edge-tts outage riding + audit_lab quiz-key fix +
+CJK badge known issue"):
+
+1. **`lesson-animator/scripts/prefetch_voice.py` + `prefetch_loop.sh`** (new) — persistent
+   per-language voice-cache warmers that ride `NoAudioReceived` outage bursts (parallel loops
+   per language, cache-resume, `ALL_CACHED` exit); proven during this lab's outage (~10x
+   throughput; 381 clips across slides 6-30 × 3 languages in ~50 min).
+2. **`lesson-animator/CHANGELOG.md`** — outage-riding field notes (parallel loops, independent
+   cache-key verification method) + the CJK badge-width known issue with the recommended engine
+   fix recorded for the next version.
+3. **`lab-upgrade/scripts/audit_lab.py`** — now accepts both quiz.json schemas (`items` and
+   `questions`, with `prompt`/`question`/`q` text fields); a module's key must never be renamed
+   to match a script bug (Lab 04 Stage 1 finding; fix verified: 8 items read correctly).
+4. **`auto-lab/SKILL.md`** — ZH-native runner note + the outage-riding resume procedure
+   (parallel prefetch loops → verify cache keys → `--stage 5b --part N`).
+
+Earlier commits from the joint run (recorded for provenance): `e3e0e13` (Lab 03 Step 7:
+pre-flight checkers + Gate 0 harness + runner conventions), `1c7c546` (lesson-animator 5.9
+pattern scene), `792a0d0` (SKILL.md description trim).

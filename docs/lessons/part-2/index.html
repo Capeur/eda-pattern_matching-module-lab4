@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 04 · Part 2 — Thin, not area</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+/* v5.3: follow the site-wide light/dark theme (localStorage "site-theme", written by the page that frames this
+   lesson). Same-origin pages hear the "storage" event, so a toggle on the site flips this page live too. */
+try { var __t = localStorage.getItem("site-theme"); if (__t === "dark" || __t === "light") document.documentElement.dataset.theme = __t; } catch (e) {}
+window.addEventListener("storage", function (e) { if (e.key === "site-theme") document.documentElement.dataset.theme = (e.newValue === "dark" || e.newValue === "light") ? e.newValue : ""; });
+</script>
+<style>@font-face{font-family:'Fraunces';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fraunces-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-700-normal.woff2) format('woff2')}</style>
+<meta name="lesson:title" content="Thin, not area">
+<meta name="lesson:duration" content="97.9">
+<meta name="lesson:engine" content="5.9">
+<style>
+/* lesson.css — styles for the animated lesson player (lesson-engine.js).
+   Layout: one reading column. A 16:9 stage carries the lesson; captions and transport sit under it,
+   then chapters and the "your turn" bench. Group colours follow the course labs: the group holding
+   the first node name is blue, the next green, then amber and rose; cut edges are red. */
+:root {
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --ink: #17201c;
+  --muted: #56625c;
+  --line: #d6ddd8;
+  --stage: #fbfcfa;
+  --edge: #7a8780;
+  --g0: #1d4ed8;
+  --g1: #0f6b5c;
+  --g2: #b45309;
+  --g3: #9f1239;
+  --cut: #dc2626;
+  --heavy: #b45309;
+  --copper: #a8662a;
+  --unplaced: #94a3b8;
+  --tint0: rgba(29, 78, 216, 0.07);
+  --tint1: rgba(15, 107, 92, 0.08);
+  --said: #17201c;
+  --unsaid: #9aa49f;
+  --mark: #fde68a;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1412; --surface: #151d1a; --ink: #e6ece9; --muted: #9ba7a1; --line: #2a3531;
+    --stage: #111916; --edge: #85938c; --g0: #6f8fff; --g1: #36b39b; --g2: #f59e0b; --g3: #fb7185;
+    --cut: #f87171; --heavy: #f59e0b; --copper: #d39a5c; --unplaced: #66758a;
+    --tint0: rgba(111, 143, 255, 0.10); --tint1: rgba(54, 179, 155, 0.10);
+    --said: #e6ece9; --unsaid: #5f6b66; --mark: #78350f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1412; --surface: #151d1a; --ink: #e6ece9; --muted: #9ba7a1; --line: #2a3531;
+  --stage: #111916; --edge: #85938c; --g0: #6f8fff; --g1: #36b39b; --g2: #f59e0b; --g3: #fb7185;
+  --cut: #f87171; --heavy: #f59e0b; --copper: #d39a5c; --unplaced: #66758a;
+  --tint0: rgba(111, 143, 255, 0.10); --tint1: rgba(54, 179, 155, 0.10);
+  --said: #e6ece9; --unsaid: #5f6b66; --mark: #78350f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }   /* v5.4: the canvas itself follows the theme — an embedded page never falls back to the default white in dark mode */
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px; margin: 0;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 22px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.lede a, .note a { color: inherit; }
+
+/* ---------- player ---------- */
+.player { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: var(--stage); container-type: inline-size; overflow: hidden; }
+.stage svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.ov { position: absolute; opacity: 0; will-change: opacity, transform; }
+.ov [data-a] { display: inline-block; opacity: 0; }
+
+.hl { font-family: var(--display); font-weight: 700; font-size: 4.3cqw; line-height: 1.08; letter-spacing: -0.01em; max-width: 60cqw; }
+.hl b, .tag b, .sub b, .qcard b { color: var(--g0); font-weight: 700; }
+.red { color: var(--cut); }
+.sub { font-family: var(--body); font-size: 2.1cqw; color: var(--muted); font-weight: 600; margin-top: .6cqw; }
+.term { display: grid; gap: .4cqw; background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: 1.4cqw 1.8cqw; box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.06); }
+.term .t { font-family: var(--display); font-size: 3.4cqw; font-weight: 700; }
+.term .d { font-size: 1.9cqw; color: var(--muted); }
+.chip { display: inline-block; font-family: var(--mono); font-size: 2.2cqw; font-weight: 500; padding: .5cqw 1.3cqw; border-radius: 99px; border: 2px solid var(--ink); background: var(--surface); }
+.tag { font-family: var(--body); font-weight: 700; font-size: 2.2cqw; background: var(--surface); border: 1px solid var(--line); border-radius: .9cqw; padding: .6cqw 1.2cqw; }
+.tags { display: grid; gap: 1cqw; justify-items: start; }
+.tag .n, .num { font-family: var(--mono); color: var(--heavy); }
+.label { font-family: var(--display); font-weight: 700; font-size: 2.8cqw; }
+.label.c0 { color: var(--g0); } .label.c1 { color: var(--g1); } .label.c2 { color: var(--g2); } .label.c3 { color: var(--g3); }
+.vocab { display: grid; gap: .8cqw; font-size: 2cqw; }
+.vocab div { background: var(--surface); border: 1px solid var(--line); border-radius: .8cqw; padding: .5cqw 1.1cqw; }
+.vocab b { font-family: var(--display); font-size: 2.3cqw; margin-right: .6cqw; }
+.eq { font-family: var(--mono); font-size: 3.4cqw; font-weight: 500; background: var(--surface); border: 1px solid var(--line); border-radius: 1cqw; padding: 1cqw 1.6cqw; white-space: nowrap; }
+.eq .red { font-weight: 700; }
+.stamp { font-family: var(--display); font-weight: 700; font-size: 6cqw; color: var(--cut); border: .45cqw solid var(--cut); border-radius: 1cqw; padding: .2cqw 1.6cqw; rotate: -9deg; letter-spacing: .06em; text-transform: uppercase; background: color-mix(in srgb, var(--stage) 80%, transparent); }
+.bigq { width: 100cqw; }
+.bigq .q { font-family: var(--display); font-size: 16cqw; font-weight: 700; line-height: 1; color: var(--muted); text-align: center; }
+.bigq .hl { max-width: none; text-align: center; font-size: 3.6cqw; }
+.cmp { display: grid; gap: 1cqw; background: var(--surface); border: 1px solid var(--line); border-radius: 1.4cqw; padding: 2cqw 2.4cqw; width: 62cqw; box-shadow: 0 .8cqw 3cqw rgba(0,0,0,.08); }
+.cmp .row { display: grid; grid-template-columns: 1.4fr .7fr 1.3fr; align-items: baseline; gap: 1.4cqw; font-size: 2.3cqw; }
+.cmp .row .k { font-family: var(--mono); font-size: 3cqw; font-weight: 500; }
+.cmp .bad .k { color: var(--cut); }
+.cmp .good .k { color: var(--g1); }
+/* v5.4 UX: the "Pause & Guess" card is centered in the stage by its overlay — .ov-question spans the whole stage
+   with 12px padding and flex-centers the card, so the storyboard's x/y can no longer push it off the frame. */
+.ov-question { inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; }
+/* while the auto-pause pins the card, ONLY the asked card (.live, set by the engine) paints above the other
+   checkpoint cards and catches the pointer (scroll a too-tall card, select text); every other card stays
+   click-through, exactly as before — before v5.5 the rule matched every .qcard, so the invisible (opacity-0)
+   later-DOM cards stacked on top of the pinned one and ate its clicks */
+.stage.asking .ov-question.live { z-index: 6; }
+.stage.asking .ov-question.live .qcard { pointer-events: auto; }
+/* v5.4 UX: the card can never be taller than the stage minus the overlay's 24px padding — it scrolls internally
+   (overflow-y) instead of clipping off the bottom edge; vertical spacing tightened a touch for 3-option cards */
+.qcard { background: var(--surface); border: 2px solid var(--ink); border-radius: 1.4cqw; padding: 1.3cqw 2cqw; width: 44cqw; display: grid; gap: .5cqw; max-height: calc(100% - 24px); overflow-y: auto; }
+.qcard .e { font-family: var(--mono); font-size: 1.7cqw; letter-spacing: .1em; text-transform: uppercase; color: var(--heavy); }
+.qcard .q { font-family: var(--display); font-size: 3.1cqw; font-weight: 700; line-height: 1.12; }
+.qcard .h { font-size: 1.8cqw; color: var(--muted); }
+.qbtns { display: none; gap: .8cqw; flex-wrap: wrap; }
+.stage.asking .ov-question.live .qbtns { display: flex; }
+.qbtns .btn { font-size: 1.8cqw; padding: .55cqw 1.2cqw; }
+.qans { color: var(--ink); font-size: 1.9cqw; }
+.qans:empty { display: none; }
+/* v5.4: after an answer the options fold away and Continue ▶ stands out — playback auto-resumes in 2.5 s */
+.qcard.answered .qbtns { display: none; }
+/* v5.4 UX: option buttons render in uniform neutral text before the guess — even if a storyboard label still
+   carried markup, nothing inside a .qbtns button may take the accent colour (the engine also escapes labels) */
+.qcard .qbtns .btn :is(b, strong, .red, .num) { color: inherit; font-weight: inherit; }
+.qrow { display: flex; gap: .9cqw; justify-content: flex-end; }
+.qcard.answered .qrow .qcont { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* v5.4 UX: crisp hover/focus on the checkpoint option & action buttons (Skip/Continue too, and the bench copy):
+   an ~11% accent-tinted background + accent border + 1px lift, 120ms — the vars swap, so both themes get it */
+.qbtns .btn, .qrow .btn, .bench-opts .btn { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease; }
+.qbtns .btn:hover, .qbtns .btn:focus-visible,
+.qrow .btn:hover, .qrow .btn:focus-visible,
+.bench-opts .btn:hover, .bench-opts .btn:focus-visible {
+  background: color-mix(in srgb, var(--g0) 11%, var(--surface));
+  border-color: var(--g0); color: var(--ink); cursor: pointer; transform: translateY(-1px);
+}
+/* v5.5 UX: correct/wrong styling appears only AFTER a click (the picked option, plus the right one when the
+   pick is wrong) — before that all options are neutral; the tinted background makes the highlight unmistakable
+   and these rules sit after the hover rules, so they win the equal-specificity tie */
+.qbtns .btn.good { border-color: var(--g1); color: var(--g1); background: color-mix(in srgb, var(--g1) 14%, var(--surface)); }
+.qbtns .btn.bad { border-color: var(--cut); color: var(--cut); background: color-mix(in srgb, var(--cut) 12%, var(--surface)); }
+.thumbs { display: flex; gap: 2cqw; }
+.thumb { background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: 1cqw; display: grid; gap: .4cqw; justify-items: center; width: 22cqw; position: relative; }
+.thumb svg { width: 100%; height: auto; display: block; }
+.thumb .c { font-family: var(--mono); font-size: 1.75cqw; font-weight: 500; white-space: nowrap; }
+.thumb.best { border: 2px solid var(--g1); }
+.thumb .ok { position: absolute; top: -1.6cqw; right: -1.2cqw; background: var(--g1); color: #fff; font-weight: 700; font-size: 1.7cqw; border-radius: 99px; padding: .3cqw 1cqw; }
+
+.counter { display: grid; justify-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: .9cqw 1.6cqw; min-width: 15cqw; }
+.counter .l, .balance .l { font-family: var(--mono); font-size: 1.6cqw; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.counter .v { font-family: var(--mono); font-size: 6.2cqw; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.counter.bad .v { color: var(--cut); }
+.counter.good .v { color: var(--g1); }
+.balance { display: grid; gap: .8cqw; background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: 1.2cqw 1.6cqw; width: 19cqw; }
+.bars { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.6cqw; height: 15cqw; align-items: end; }
+.bar { background: var(--g0); border-radius: .5cqw .5cqw 0 0; height: 0; display: flex; justify-content: center; align-items: flex-start; color: #fff; font-family: var(--mono); font-size: 2cqw; padding-top: .3cqw; }
+.bar.c1 { background: var(--g1); } .bar.c2 { background: var(--g2); } .bar.c3 { background: var(--g3); }
+.cap { position: absolute; left: -.6cqw; right: -.6cqw; height: 0; border-top: .3cqw dashed var(--cut); opacity: 0; }
+.cap span { position: absolute; right: 0; top: -2.6cqw; font-family: var(--mono); font-size: 1.5cqw; color: var(--cut); }
+.verdict { font-weight: 700; font-size: 1.9cqw; min-height: 1.2em; }
+.verdict.no { color: var(--cut); }
+.verdict.yes { color: var(--g1); }
+.banner { position: absolute; left: 2cqw; top: 2cqw; display: none; gap: 1cqw; align-items: center; pointer-events: auto; font-size: 1.9cqw; }
+.stage.free .banner { display: flex; }
+.banner b { font-family: var(--display); font-size: 2.6cqw; }
+
+/* svg pieces */
+.node rect { transition: fill .45s, stroke .45s; }
+.g0 rect { fill: var(--g0); stroke: var(--g0); }
+.g1 rect { fill: var(--g1); stroke: var(--g1); }
+.g2 rect { fill: var(--g2); stroke: var(--g2); }
+.g3 rect { fill: var(--g3); stroke: var(--g3); }
+.nu rect { fill: var(--unplaced); stroke: var(--unplaced); }
+.ncell rect { fill: var(--surface); stroke: var(--copper); stroke-width: 3; }
+.node text { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 21px; text-anchor: middle; dominant-baseline: central; }
+.ncell text { fill: var(--ink); }
+.node { cursor: pointer; }
+.node:focus-visible rect { stroke: var(--ink); stroke-width: 4; }
+.main { stroke: var(--edge); stroke-linecap: round; transition: stroke .35s; }
+.wire { stroke: var(--copper); stroke-width: 2.2; stroke-linecap: round; }
+.edge.cut .main { stroke: var(--cut); stroke-dasharray: 10 7; }
+.edge.heavy .main { stroke: var(--heavy); }
+.edge.pulse .main { animation: lesson-pulse 1s ease-in-out 2; }
+@keyframes lesson-pulse { 50% { stroke-width: 12; } }
+.wl rect { fill: var(--stage); stroke: var(--line); transition: fill .3s, stroke .3s; }
+.wl text { fill: var(--ink); font-family: var(--mono); font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.edge.cut .wl rect { stroke: var(--cut); }
+.edge.flash .wl rect { fill: var(--mark); stroke: var(--heavy); }
+.chipbody { fill: none; stroke: var(--copper); stroke-width: 3; }
+.pin { fill: var(--copper); }
+.divider { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 8 8; }
+.tint0 { fill: var(--tint0); }
+.tint1 { fill: var(--tint1); }
+
+/* captions */
+.captions { padding: 14px 18px; border-top: 1px solid var(--line); min-height: 3.6em; font-size: 19px; line-height: 1.45; }
+.captions span { color: var(--unsaid); transition: color .15s; }
+.captions span.said { color: var(--said); }
+.player.nocc .captions { display: none; }
+
+/* transport */
+.transport { display: grid; grid-template-columns: auto 1fr auto; gap: 10px 14px; align-items: center; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.play { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); font-size: 18px; cursor: pointer; display: grid; place-items: center; }
+.scrub { display: grid; gap: 4px; min-width: 0; }
+.scrub input { width: 100%; accent-color: var(--g0); }
+.time { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.opts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button, .tbtn { font-family: var(--mono); font-size: 13px; padding: 6px 9px; border: 0; background: var(--surface); color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.tbtn { border: 1px solid var(--line); border-radius: 8px; }
+.tbtn[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+/* v5.6: questions toggle + volume cluster */
+.qbtn[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+.volbox { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; background: var(--surface); }
+.volbox .vbtn { border: 0; background: none; cursor: pointer; font-size: 14px; padding: 4px 2px; line-height: 1; }
+.volbox .vol { width: 90px; accent-color: var(--g0); }
+.volval { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--g0); outline-offset: 2px; }
+/* v5.8 (2026-12-15), mobile-responsive player (tested at 375–390 px width, 390x844 portrait):
+   the control bar reflows into a clean 2-row layout — the seek/scrub bar spans the FULL width on
+   top (with a 24px thumb so it is grabbable), the play button + grouped option controls sit below
+   with >= 40px tap targets; the volume cluster compacts (64px slider) and wraps cleanly — the
+   mute button and the GainNode boost chain are untouched. */
+@media (max-width: 640px) {
+  body { padding-block: 14px 32px; }
+  .wrap { gap: 14px; }
+  .transport { grid-template-columns: auto 1fr; grid-template-areas: "scrub scrub" "play opts"; row-gap: 10px; padding: 10px 12px 12px; }
+  .transport .play { grid-area: play; width: 44px; height: 44px; }
+  .scrub { grid-area: scrub; }
+  /* larger, easier-to-grab scrub thumb on touch screens */
+  .scrub input { -webkit-appearance: none; appearance: none; height: 30px; background: transparent; cursor: pointer; }
+  .scrub input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+  .scrub input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: var(--g0); border: 2px solid var(--surface); }
+  .scrub input::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+  .scrub input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--g0); border: 2px solid var(--surface); }
+  .opts { grid-area: opts; justify-content: flex-start; gap: 8px; }
+  .opts .seg button, .opts .tbtn, .opts .sbtn, .volbox .vbtn, .subsel select { min-width: 40px; min-height: 40px; padding: 8px 12px; font-size: 14px; }
+  .subsel { font-size: 14px; }
+  /* compact volume cluster: mute + a 64px slider + value wrap cleanly instead of overflowing;
+     the slider still drives the same log curve / GainNode boost (engine untouched) */
+  .volbox { padding: 2px 6px; }
+  .volbox .vol { width: 64px; height: 30px; }
+  .captions { font-size: 16px; padding: 10px 12px; min-height: 3.2em; }
+  /* v5.8: Pause & Predict card on a phone — near full stage width, full-width tappable option
+     buttons (>= 44px tall), readable cqw-scaled text, and an internal scroll fallback so a tall
+     card never clips off the stage (the overlay keeps 8px padding, the card caps at 100% - 16px) */
+  .ov-question { padding: 8px; }
+  .qcard { width: 94cqw; max-height: calc(100% - 16px); padding: 3cqw 4cqw; gap: 1.6cqw; border-radius: 4cqw; }
+  .qcard .e { font-size: 3cqw; }
+  .qcard .q { font-size: 5.4cqw; }
+  .qcard .h, .qcard .qans { font-size: 3.6cqw; }
+  .qbtns { flex-direction: column; gap: 1.6cqw; }
+  .qbtns .btn { width: 100%; min-height: 44px; font-size: 4.2cqw; padding: 2cqw 3cqw; border-radius: 3cqw; }
+  .qrow { gap: 2cqw; }
+  .qrow .btn { flex: 1; min-height: 44px; font-size: 4.2cqw; padding: 2cqw 3cqw; border-radius: 3cqw; }
+}
+
+/* chapters + bench */
+.chapters { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chapters button { width: 100%; display: grid; grid-template-columns: 4.5em 1fr; gap: 10px; text-align: left; background: none; border: 0; border-left: 3px solid var(--line); padding: 6px 12px; font: inherit; color: var(--muted); cursor: pointer; }
+.chapters button .ts { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.chapters button[aria-current="true"] { border-left-color: var(--g0); color: var(--ink); font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; align-items: start; }
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+h2 { font-family: var(--display); font-size: 24px; margin: 0 0 8px; }
+.bench { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 14px; min-width: 0; }
+.bench.pulse { animation: lesson-benchin 1.2s ease 2; }
+@keyframes lesson-benchin { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--g0) 35%, transparent); } }
+.bench p { margin: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { font: 600 15px var(--body); padding: 8px 14px; border-radius: 9px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--ink); color: var(--bg); }
+.seedbox { width: 5.5em; font: 500 15px var(--mono); padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.feedback { border-left: 3px solid var(--g1); padding: 4px 0 4px 12px; }
+.feedback:empty { display: none; }
+.readout { font-family: var(--mono); font-size: 14.5px; background: var(--bg); border-radius: 8px; padding: 10px 12px; font-variant-numeric: tabular-nums; }
+.note { font-size: 14px; color: var(--muted); max-width: 70ch; }
+.ok { color: var(--g1); font-weight: 700; } .no { color: var(--cut); font-weight: 700; }
+.norec .node rect, .norec .main, .norec .wl rect { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .node rect, .main, .wl rect, .captions span { transition: none !important; }
+  .edge.pulse .main, .bench.pulse { animation: none; }
+}
+
+/* ---------- floorplan scene (B*-tree + floor of blocks) ----------
+   Block colours come from the lab (one fixed colour per block id, the course's paper palette) and are set inline.
+   Tree links: left child = solid ("next door"), right child = dashed ("upstairs"). The skyline is amber. */
+:root { --sky: #d97706; --waste: rgba(220, 38, 38, 0.10); --over: rgba(220, 38, 38, 0.13); --gridline: #e3e8e4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sky: #fbbf24; --waste: rgba(248, 113, 113, 0.14); --over: rgba(248, 113, 113, 0.16); --gridline: #1f2a26; } }
+:root[data-theme="dark"] { --sky: #fbbf24; --waste: rgba(248, 113, 113, 0.14); --over: rgba(248, 113, 113, 0.16); --gridline: #1f2a26; }
+.fp-gridlines line { stroke: var(--gridline); stroke-width: 1; }
+.fp-outline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 9 6; opacity: .55; }
+.fp-outline-lab { font-family: var(--mono); font-size: 14px; fill: var(--muted); text-anchor: end; }
+.fp-floorline { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.fp-axis text { font-family: var(--mono); font-size: 12.5px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.fp-axis .fp-axis-y { text-anchor: end; }
+.fp-overzone { fill: url(#fp-over); stroke: none; transition: opacity .3s; }
+.fp-over-line { stroke: var(--cut); stroke-width: 2.4; opacity: .55; }
+.fp-hatch-bg { fill: var(--waste); }
+.fp-hatch-line { stroke: var(--cut); stroke-width: 2; opacity: .35; }
+.fp-waste { fill: url(#fp-hatch); }
+.fpb rect { stroke-width: 2; fill-opacity: .92; }
+.fpb .fp-bid { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 21px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.fpb .fp-dim { fill: #fff; font-family: var(--mono); font-size: 12.5px; text-anchor: middle; dominant-baseline: central; opacity: .9; pointer-events: none; }
+.fpb.out rect { stroke: var(--cut); stroke-width: 4; stroke-dasharray: 7 4; }
+.fpb.hl rect, .fpn.hl circle:not(.fp-ring) { stroke: var(--ink); stroke-width: 4; }
+.fp-sky { fill: none; stroke: var(--sky); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.fp-bbox { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 10 6; }
+.fp-bboxlab rect { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.fp-bboxlab text { font-family: var(--mono); font-size: 15px; font-weight: 500; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.fp-coords circle { fill: var(--ink); }
+.fp-coords text { font-family: var(--mono); font-size: 13px; font-weight: 500; fill: var(--ink); paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.fp-edge { stroke: var(--edge); stroke-width: 3; stroke-linecap: round; }
+.fp-edge.right { stroke-dasharray: 8 6; }
+.fpn circle { stroke-width: 3; }
+.fpn .fp-ring { fill: none; stroke: var(--ink); stroke-width: 3; opacity: 0; }
+.fpn.hl .fp-ring { opacity: 1; }
+.fpn text { font-family: var(--body); font-weight: 700; font-size: 20px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.fpk { cursor: pointer; }
+.fpk:focus-visible { outline: none; }
+.fpk:focus-visible rect, .fpk:focus-visible circle:not(.fp-ring) { stroke: var(--ink); stroke-width: 4; }
+.fp-badges circle { fill: var(--ink); }
+.fp-badges text { fill: var(--bg); font-family: var(--mono); font-size: 12.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.fp-link rect { fill: var(--surface); stroke: var(--line); }
+.fp-link text { font-family: var(--body); font-size: 13px; font-weight: 600; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.fp-legal { font-family: var(--body); font-weight: 700; font-size: 1.9cqw; background: var(--surface); border: 2px solid var(--line); border-radius: .9cqw; padding: .4cqw 1.1cqw; white-space: nowrap; }
+.fp-legal.yes { color: var(--g1); border-color: var(--g1); }
+.fp-legal.no { color: var(--cut); border-color: var(--cut); }
+.fp-counter { min-width: 17cqw; }
+.fp-thumb svg { max-height: 16cqw; }
+.fp-ops .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.norec .fp-overzone { transition: none !important; }
+
+/* ---------- placement scene (v5) ---------- */
+.pl-chip { fill: var(--tint0); stroke: none; }
+.pl-gridlines line { stroke: var(--line); stroke-width: 1; opacity: .55; }
+/* v5.1 heat grid: the GCell lattice and one tile per GCell, painted from the deposit replay */
+.pl-glines line { stroke: var(--heavy); stroke-width: 1.4; stroke-dasharray: 6 4; opacity: .6; }
+.pl-tile { stroke: none; }
+.pl-tilering { fill: none; stroke: var(--ink); stroke-width: 3; opacity: 0; }
+.pl-tilering.hl { opacity: 1; }
+.pl-wall { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 10 6; opacity: .5; transition: stroke .15s, opacity .15s; }
+.pl-wall.hit { stroke: var(--cut); opacity: 1; }
+.pl-axis text { font-family: var(--mono); font-size: 12px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.pl-axis .pl-axis-y { text-anchor: end; }
+.pl-net rect { fill: var(--edge); fill-opacity: .05; stroke: var(--edge); stroke-width: 1.6; }
+.pl-net line { stroke: var(--copper); stroke-width: 2.4; stroke-linecap: round; opacity: .8; }
+.pl-net text { font-family: var(--mono); font-size: 13px; font-weight: 500; fill: var(--ink); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pl-net.hot rect { stroke: var(--heavy); stroke-width: 2.6; fill: var(--heavy); fill-opacity: .08; }
+.pl-trial { fill: none; stroke: var(--heavy); stroke-width: 2; stroke-dasharray: 6 5; }
+.plk { cursor: grab; outline: none; touch-action: none; }
+.plk rect { stroke: var(--surface); stroke-width: 1.5; }
+.plk text, .pl-ghost text { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 16px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.plk .pl-ring { fill: none; stroke: var(--ink); stroke-width: 2.5; opacity: 0; }
+.plk.hl .pl-ring, .plk:focus-visible .pl-ring { opacity: 1; }
+.plk.pad rect:not(.pl-ring) { stroke: var(--ink); stroke-width: 2.5; }
+.pl-ghost rect { fill: var(--heavy); fill-opacity: .35; stroke: var(--heavy); stroke-width: 2; stroke-dasharray: 5 4; }
+.pl-ghost.bad rect { fill: var(--cut); stroke: var(--cut); }
+.pl-ghost text { fill: var(--ink); }
+.pl-bestpos rect { fill: none; stroke-width: 2.2; stroke-dasharray: 4 4; }
+.pl-thermo .tube { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.pl-thermo text { font-family: var(--mono); font-size: 13px; fill: var(--muted); text-anchor: middle; }
+.pl-thermo text.v { font-size: 14px; font-weight: 500; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.pl-card text { font-family: var(--body); font-size: 18px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.pl-card .delta { font-family: var(--mono); font-size: 21px; font-weight: 500; }
+.pl-card .delta.worse, .pl-card .verdict.no { fill: var(--cut); }
+.pl-card .delta.better, .pl-card .verdict.yes { fill: var(--g1); }
+.pl-card .delta.free, .pl-card .verdict.free { fill: var(--muted); }
+.pl-card .verdict { font-weight: 700; font-size: 22px; text-anchor: end; }
+.pl-dice .track { fill: var(--line); fill-opacity: .55; stroke: var(--edge); stroke-width: 1.2; }
+.pl-dice .pfill { fill: var(--g1); opacity: .75; }
+.pl-dice .pfill.sure { opacity: .3; }
+.pl-dice text { font-family: var(--body); font-size: 15.5px; fill: var(--muted); }
+.pl-dice text.u { font-family: var(--mono); font-size: 13.5px; text-anchor: middle; fill: var(--ink); }
+.pl-dice .marker line { stroke: var(--ink); stroke-width: 2.5; }
+.pl-dice .marker circle { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+.pl-dice .marker.yes circle { fill: var(--g1); } .pl-dice .marker.no circle { fill: var(--cut); }
+.pl-tally text { font-family: var(--body); font-size: 17px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; white-space: pre; }
+.pl-tally text.kinds { font-size: 15px; font-weight: 400; fill: var(--muted); }
+.pl-chart .axis, .pl-spread .axis { stroke: var(--edge); stroke-width: 1.5; }
+.pl-chart .cur { fill: none; stroke: var(--g0); stroke-width: 2.4; stroke-linejoin: round; }
+.pl-chart .best { fill: none; stroke: var(--g1); stroke-width: 2; stroke-dasharray: 5 4; }
+.pl-chart .dot { fill: var(--g0); stroke: var(--surface); stroke-width: 2; }
+.pl-chart .startline { stroke: var(--edge); stroke-width: 1; stroke-dasharray: 3 5; }
+.pl-chart text, .pl-spread text { font-family: var(--mono); font-size: 12.5px; fill: var(--muted); }
+.pl-chart .tick { text-anchor: end; dominant-baseline: central; }
+.pl-chart .tick.x, .pl-spread .tick.x { text-anchor: start; dominant-baseline: auto; }
+.pl-chart .tick.x.end { text-anchor: end; } .pl-spread .tick.x.mid { text-anchor: middle; }
+.pl-chart .lab.start { text-anchor: end; }
+.pl-chart .lab.bestl { fill: var(--g1); font-weight: 500; }
+.pl-spread .d { fill: var(--edge); }
+.pl-spread .d.hot { fill: var(--heavy); stroke: var(--surface); stroke-width: 1.5; }
+.pl-spread .median { stroke: var(--g0); stroke-width: 2; stroke-dasharray: 5 4; }
+.pl-spread .lab.med { fill: var(--g0); }
+.pl-spread .lab.hot { fill: var(--heavy); font-weight: 500; font-size: 13.5px; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pl-spread .lab.endl { text-anchor: end; }
+.pl-spread .lead { stroke: var(--heavy); stroke-width: 1.2; }
+.pl-spread .scap { font-family: var(--body); font-size: 15px; fill: var(--ink); }
+.pl-counter { min-width: 17cqw; }
+.pl-ops label { display: inline-flex; gap: 6px; align-items: center; font-size: 14.5px; }
+.pl-seed { width: 5.5em; font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.pl-thumb svg { width: 11cqw; }
+.pl-piles rect { fill: none; stroke: var(--cut); stroke-width: 3; }
+.pl-piles circle { fill: var(--cut); stroke: var(--surface); stroke-width: 2; }
+.pl-piles text { fill: #fff; font-family: var(--mono); font-weight: 500; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+.pl-land .ground { fill: var(--tint1); stroke: none; }
+.pl-land .line { fill: none; stroke: var(--g1); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pl-land .ball { fill: var(--heavy); stroke: var(--surface); stroke-width: 2.5; }
+.pl-land .lab { font-family: var(--body); font-size: 15.5px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+
+/* ---------- inside the all-parts player ---------- */
+html.embedded body { background: transparent; padding: 0; margin: 0; }
+html.embedded .wrap { padding: 14px 16px 6px; }   /* v5.4: clean padding when framed by the player (was 0) */
+/* v5.4: the part-title header is a surface card in BOTH themes, so dark mode keeps a readable heading on a
+   dark surface instead of pale text on the transparent (white-default) canvas */
+html.embedded .wrap > header { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+html.embedded .wrap > header .eyebrow { display: none; }
+html.embedded .wrap > header h1 { font-size: clamp(20px, 2.6vw, 28px); margin-top: 0; }
+
+/* ---------- subtitles menu ---------- */
+.subsel { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.subsel select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; }
+.captions:lang(zh) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; letter-spacing: .02em; }
+
+/* ---------- sounds button ---------- */
+.sbtn { font-family: var(--mono); font-size: 13px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.sbtn[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.sbtn[aria-pressed="false"] { color: var(--muted); }
+.opts { flex-wrap: wrap; }
+
+/* ---------- v5.7 routing scene (detailed-routing labs: track grid, blockages, pins, access points) ---------- */
+.rt-chip { fill: color-mix(in srgb, var(--stage) 82%, transparent); stroke: var(--copper); stroke-width: 3; }
+.rt-line { stroke: var(--line); stroke-width: 1; opacity: .8; }
+.rt-dot { fill: var(--edge); opacity: .55; }
+.rt-block { fill: color-mix(in srgb, var(--cut) 26%, var(--stage)); stroke: var(--cut); stroke-width: 2.4; stroke-dasharray: 8 5; }
+.rt-block.on { fill: color-mix(in srgb, var(--cut) 45%, var(--stage)); stroke-width: 3.4; }
+.rt-block.bad { fill: color-mix(in srgb, var(--cut) 60%, var(--stage)); }
+.rt-pin { cursor: pointer; }
+.rt-pin .rt-pinbody { fill: var(--g0); stroke: var(--ink); stroke-width: 2; }
+.rt-pin.sel .rt-pinbody { fill: var(--g2); stroke-width: 3.4; }
+.rt-pin .rt-pinlabel { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 17px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.rt-accbox { fill: var(--g1); stroke: var(--ink); stroke-width: 1.6; }
+.rt-accbox.blocked { fill: var(--cut); }
+.rt-acclabel { fill: var(--ink); font-family: var(--mono); font-size: 15px; font-weight: 500; }
+.rt-arrowline { stroke: var(--heavy); stroke-width: 3; }
+.rt-arrowhead { fill: var(--heavy); }
+.rt-arrow.hot .rt-arrowline { stroke: var(--cut); stroke-width: 5; }
+.rt-arrow.hot .rt-arrowhead { fill: var(--cut); }
+.rt-ring { stroke: var(--g2); }
+.rt-react.ok { stroke: var(--g1); }
+.rt-react.bad { stroke: var(--cut); }
+.rt-react.okfill { fill: var(--g1); stroke: none; }
+.rt-react.badfill { fill: var(--cut); stroke: none; }
+
+/* ---------- v5.9 pattern scene (DRC-style layout pattern matching: layers, rules, markers) ----------
+   Layer fills come from the lab (the course core's palette: M1 #2a6f97, M2 #bc4749, VIA #6a994e), set as
+   presentation attributes in the engine, so the CSS classes below only add strokes and effects. */
+.pt-chip { fill: color-mix(in srgb, var(--stage) 82%, transparent); stroke: var(--copper); stroke-width: 3; }
+.pt-grid line { stroke: var(--line); stroke-width: 1; opacity: .5; }
+.pt-shape { cursor: pointer; }
+.pt-shape rect { fill-opacity: .85; stroke-width: 2; }
+.pt-shape text { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 17px; text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: rgba(0, 0, 0, .25); stroke-width: 3px; }
+.pt-shape.hl rect { stroke: var(--ink); stroke-width: 4; fill-opacity: 1; }
+.pt-shape:focus-visible { outline: none; }
+.pt-shape:focus-visible rect { stroke: var(--ink); stroke-width: 4; }
+.pt-shape rect.bad { stroke: var(--cut); stroke-width: 4; }
+.pt-edge { stroke: var(--heavy); stroke-width: 5; stroke-linecap: round; opacity: 0; pointer-events: none; }
+.pt-medge { stroke: var(--heavy); stroke-width: 5; stroke-linecap: round; }
+.pt-marrow { stroke: var(--ink); stroke-width: 2.5; }
+.pt-mhead { fill: var(--ink); }
+.pt-mval { font-family: var(--mono); font-size: 15px; font-weight: 500; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pt-note { font-family: var(--body); font-size: 14px; font-weight: 600; fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pt-badge rect { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.pt-badge text { font-family: var(--mono); font-size: 13px; font-weight: 500; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.pt-badge.ok rect { stroke: var(--g1); fill: color-mix(in srgb, var(--g1) 14%, var(--surface)); }
+.pt-badge.ok text { fill: var(--g1); font-weight: 700; }
+.pt-badge.no rect { stroke: var(--cut); fill: color-mix(in srgb, var(--cut) 12%, var(--surface)); }
+.pt-badge.no text { fill: var(--cut); font-weight: 700; }
+.pt-marker .pt-badge rect { fill: var(--cut); stroke: var(--cut); }
+.pt-marker .pt-badge text { fill: #fff; font-weight: 700; }
+.pt-marker.ok .pt-badge rect { fill: var(--g1); stroke: var(--g1); }
+.pt-mpole { stroke: var(--cut); stroke-width: 2.5; }
+.pt-marker.ok .pt-mpole { stroke: var(--g1); }
+.pt-react { fill: none; stroke-width: 5; }
+.pt-react.ok { stroke: var(--g1); }
+.pt-react.bad { stroke: var(--cut); }
+.pt-modes .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+</style>
+</head>
+<body>
+<div id="lesson-root"></div>
+<audio id="lesson-audio" preload="metadata" src="lesson-en.m4a"></audio>
+<script src="../lesson-engine.js"></script>
+<script>
+LessonEngine.mount({"sb": {"scene": "pattern", "pageTitle": {"en": "Lab 04 · Part 2 — Thin, not area", "fr": "Lab 04 · partie 2 — Thin, pas l'aire", "zh": "实验 04 · 第 2 部分 — thin，而非面积"}, "eyebrow": {"en": "learn_pattern_matching · Lab 04 · animated lesson", "fr": "learn_pattern_matching · Lab 04 · leçon animée", "zh": "learn_pattern_matching · 实验 04 · 动画课程"}, "title": {"en": "Thin, not area", "fr": "Thin, pas l'aire", "zh": "thin，而非面积"}, "lede": {"en": "Yes — D is too thin. This part measures one shape: its width, its height, and the thin, the smaller of the two. Not the area. Watch the chip, then answer the pause-and-guess card.", "fr": "Oui — D est trop thin. Cette partie mesure une forme : sa largeur, sa hauteur, et le thin, le plus petit des deux. Pas l'aire. Regardez la puce, puis répondez à la carte pause-et-devinez.", "zh": "是——D 太 thin 了。本部分测量一个图形：它的宽度、高度，以及 thin（两者中较小的一个）。不是面积。观看芯片，然后回答“暂停猜一猜”卡片。"}, "anchors": {"yes": {"slide": 6, "en": "Yes", "fr": "Oui", "zh": "是"}, "subtract": {"slide": 7, "en": "Subtract", "fr": "Soustrayez", "zh": "减去"}, "right": {"slide": 7, "en": "right", "fr": "droit", "zh": "右边"}, "left": {"slide": 7, "en": "left", "fr": "gauche", "zh": "左边"}, "difference": {"slide": 7, "en": "difference#0", "fr": "différence#0", "zh": "差#0"}, "bottom": {"slide": 7, "en": "bottom", "fr": "bas", "zh": "下边"}, "for": {"slide": 7, "en": "For", "fr": "Pour", "zh": "对于"}, "smaller": {"slide": 8, "en": "smaller#0", "fr": "petit#0", "zh": "较小#0"}, "called": {"slide": 8, "en": "called", "fr": "appelle", "zh": "叫作"}, "one": {"slide": 8, "en": "one#0", "fr": "un#0", "zh": "1#0"}, "area": {"slide": 9, "en": "area#0", "fr": "aire#0", "zh": "面积#0"}, "hundred": {"slide": 9, "en": "hundred#0", "fr": "cent#0", "zh": "100#0"}, "thin9": {"slide": 9, "en": "thin#0", "fr": "thin#0", "zh": "thin#0"}, "here": {"slide": 10, "en": "Here", "fr": "Voici", "zh": "这里"}}, "pattern": {"chip": {"x0": 0, "y0": 0, "x1": 24, "y1": 16}, "layers": ["M1", "M2", "VIA"], "colors": {"M1": "#2a6f97", "M2": "#bc4749", "VIA": "#6a994e"}, "shapes": [{"id": "A", "layer": "M1", "x0": 2, "y0": 2, "x1": 10, "y1": 6}, {"id": "B", "layer": "M1", "x0": 11, "y0": 2, "x1": 15, "y1": 5}, {"id": "D", "layer": "M1", "x0": 18, "y0": 2, "x1": 19, "y1": 8}, {"id": "C", "layer": "M2", "x0": 4, "y0": 8, "x1": 14, "y1": 12}, {"id": "V", "layer": "VIA", "x0": 5, "y0": 3, "x1": 7, "y1": 5}], "rules": {"min_width": {"M1": 3, "M2": 3, "VIA": 2}}, "markers": [{"type": "width", "layer": "M1", "shapes": ["D"], "value": 1, "limit": 3}], "measurements": [{"type": "width", "shapes": ["A"], "value": 4, "limit": 3, "w": 8, "h": 4, "thin": 4, "verdict": "pass"}, {"type": "width", "shapes": ["B"], "value": 3, "limit": 3, "w": 4, "h": 3, "thin": 3, "verdict": "pass"}, {"type": "width", "shapes": ["D"], "value": 1, "limit": 3, "w": 1, "h": 6, "thin": 1, "verdict": "violation"}, {"type": "width", "shapes": ["C"], "value": 4, "limit": 3, "w": 10, "h": 4, "thin": 4, "verdict": "pass"}, {"type": "width", "shapes": ["V"], "value": 2, "limit": 2, "w": 2, "h": 2, "thin": 2, "verdict": "pass"}]}, "initial": {"camera": "D", "focus": "M1", "markers": 0, "width": "D"}, "timeline": [{"at": "slide:7", "width": "none"}, {"at": "@subtract", "edges": ["D:left", "D:right"]}, {"at": "@bottom", "edges": ["D:bottom", "D:top"]}, {"at": "@for-0.4", "dim": 0.25}, {"at": "slide:8", "dim": 1}, {"at": "@smaller", "edges": [], "width": "D"}, {"at": "@area", "camera": "chip", "width": "none"}, {"at": "@here", "camera": "chip"}, {"at": "@here-0.4", "dim": 0.25}], "show": [{"show": "highlight", "from": "@yes", "to": "@area", "ids": ["D"]}], "widgets": {"counter": {"x": 3, "y": 78}}, "overlays": [{"from": "@yes", "to": "slide:7", "x": 3, "y": 4, "type": "headline", "text": {"en": "Yes: D is **too thin**", "fr": "Oui : D est trop **thin**", "zh": "是：D 太 **thin** 了"}}, {"from": "slide:7", "to": "@for", "x": 3, "y": 4, "type": "headline", "text": {"en": "Measuring one **shape**", "fr": "Mesurer une **forme**", "zh": "测量一个**图形**"}}, {"from": "@subtract", "to": "@for", "x": 3, "y": 80, "type": "eq", "text": {"en": "{right@right} {− left@left} {= width@difference}", "fr": "{droit@right} {− gauche@left} {= largeur@difference}", "zh": "{右边@right} {− 左边@left} {= 宽度@difference}"}}, {"from": "@for", "to": "slide:8", "type": "question", "q": 0}, {"from": "slide:8", "to": "@called", "x": 3, "y": 4, "type": "headline", "text": {"en": "The **thin** of a shape", "fr": "Le **thin** d'une forme", "zh": "图形的 **thin**"}}, {"from": "@called", "to": "slide:9", "x": 3, "y": 4, "type": "term", "text": {"en": "Thin", "fr": "Thin", "zh": "thin"}, "sub": {"en": "the smaller of width and height", "fr": "le plus petit de la largeur et de la hauteur", "zh": "宽度和高度中较小的一个"}}, {"from": "@one", "to": "slide:9", "x": 66, "y": 3, "type": "tag", "text": {"en": "D: thin one", "fr": "D : thin un", "zh": "D 的 thin 是 1"}}, {"from": "slide:9", "to": "slide:10", "x": 3, "y": 4, "type": "headline", "text": {"en": "Not the **area**", "fr": "Pas l'**aire**", "zh": "不是**面积**"}}, {"from": "slide:9", "to": "slide:10", "x": 66, "y": 3, "type": "tags", "items": [{"at": "@hundred", "text": {"en": "1 × 100: area one hundred", "fr": "1 × 100 : aire de cent", "zh": "1 × 100：面积 100"}}, {"at": "@thin9", "text": {"en": "yet thin one", "fr": "pourtant thin un", "zh": "但 thin 只有 1"}}]}, {"from": "@here", "to": "slide:10:end+0.3", "x": 0, "y": 15, "type": "bigq", "text": {"en": "Four wide, four tall: what is the **thin**?", "fr": "Quatre de large, quatre de haut : quel est le **thin** ?", "zh": "宽 4、高 4：它的 **thin** 是多少？"}}, {"from": "slide:10:end+0.3", "to": "end", "type": "question"}], "questions": [{"at": "@for", "text": {"en": "D: width one, height six. What is its **thin**?", "fr": "D : largeur un, hauteur six. Quel est son **thin** ?", "zh": "D：宽 1、高 6。它的 **thin** 是多少？"}, "hint": {"en": "The thin is the smaller of width and height.", "fr": "Le thin est le plus petit de la largeur et de la hauteur.", "zh": "thin 是宽度和高度中较小的一个。"}, "options": [{"label": {"en": "One", "fr": "Un", "zh": "1"}, "reply": {"en": "Right. The smaller of the two.", "fr": "Exact. Le plus petit des deux.", "zh": "对。两者中较小的一个。"}, "correct": true, "reaction": {"anim": {"kind": "pulse", "target": "D"}}}, {"label": {"en": "Six", "fr": "Six", "zh": "6"}, "reply": {"en": "No. Six is the height. The thin is the smaller number.", "fr": "Non. Six est la hauteur. Le thin est le plus petit nombre.", "zh": "不对。6 是高度。thin 是较小的那个数。"}, "reaction": {"anim": {"kind": "shake", "target": "D"}}}, {"label": {"en": "Seven", "fr": "Sept", "zh": "7"}, "reply": {"en": "No. One plus six is seven, but the thin is not a sum.", "fr": "Non. Un plus six font sept, mais le thin n'est pas une somme.", "zh": "不对。1 加 6 等于 7，但 thin 不是两数之和。"}, "reaction": {"anim": {"kind": "shake", "target": "D"}}}]}], "question": {"at": "slide:10:end+0.3", "text": {"en": "A shape is **four wide and four tall**. Its area is sixteen. What is its **thin**?", "fr": "Une forme **large de quatre et haute de quatre**. Son aire est seize. Quel est son **thin** ?", "zh": "一个图形**宽 4、高 4**。它的面积是 16。它的 **thin** 是多少？"}, "hint": {"en": "The thin is the smaller of width and height.", "fr": "Le thin est le plus petit de la largeur et de la hauteur.", "zh": "thin 是宽度和高度中较小的一个。"}, "options": [{"label": {"en": "Four", "fr": "Quatre", "zh": "4"}, "reply": {"en": "Right. The smaller of four and four. Part 3 compares it.", "fr": "Exact. Le plus petit de quatre et quatre. La partie 3 compare.", "zh": "对。4 和 4 中较小的一个。第 3 部分会比较它。"}, "correct": true}, {"label": {"en": "Sixteen", "fr": "Seize", "zh": "16"}, "reply": {"en": "No. Sixteen is the area. The thin is the smaller side.", "fr": "Non. Seize est l'aire. Le thin est le plus petit côté.", "zh": "不对。16 是面积。thin 是较短的边。"}}, {"label": {"en": "Eight", "fr": "Huit", "zh": "8"}, "reply": {"en": "No. Four plus four is eight, but the thin is the smaller side.", "fr": "Non. Quatre plus quatre font huit, mais le thin est le plus petit côté.", "zh": "不对。4 加 4 等于 8，但 thin 是较短的边。"}}]}, "chapters": [{"at": "start", "title": {"en": "The answer", "fr": "La réponse", "zh": "答案"}}, {"at": "slide:7", "title": {"en": "Measuring", "fr": "Mesurer", "zh": "测量"}}, {"at": "slide:8", "title": {"en": "The thin", "fr": "Le thin", "zh": "thin"}}, {"at": "slide:9", "title": {"en": "Not the area", "fr": "Pas l'aire", "zh": "不是面积"}}], "claims": [{"width": "D", "value": 1, "limit": 3}], "pausing": {"tail": 3.0}, "note": {"en": "Slides 6-10 of module01-05-single-layer-region. Data: examples/width_check.py --json on the canonical tiny_patterns.json (saved as lessons/part-2/width-check.json); the engine recomputes every marker from the shapes and rules. Width-only part (CURRICULUM_MAP Lab 04): no gap key, no space claims, no Lab 03 widget. Deviations from LESSON_PLANS.md are listed in lessons/part-2/README.md.", "fr": "Diapositives 6-10 de module01-05-single-layer-region. Données : examples/width_check.py --json sur le tiny_patterns.json canonique (copie : lessons/part-2/width-check.json) ; le moteur recalcule chaque marqueur à partir des formes et des règles. Partie largeur uniquement (CURRICULUM_MAP Lab 04) : pas de clé gap, pas de revendication d'espace, pas de widget du Lab 03. Les écarts par rapport à LESSON_PLANS.md sont listés dans lessons/part-2/README.md.", "zh": "module01-05-single-layer-region 的第 6-10 张幻灯片。数据：canonical tiny_patterns.json 上的 examples/width_check.py --json（副本：lessons/part-2/width-check.json）；引擎根据图形和规则重新计算每个标记。仅宽度部分（CURRICULUM_MAP Lab 04）：无 gap 键、无间距声明、无 Lab 03 的部件。相对 LESSON_PLANS.md 的偏差列在 lessons/part-2/README.md 中。"}}, "timing": {"lang": "en", "slides": [6, 10], "source": "edge-tts", "voice": "en-US-AndrewMultilingualNeural", "rate": "-4%", "words": "exact", "duration": 97.892, "sentences": [{"slide": 6, "text": "Yes.", "start": 0.104, "end": 0.547, "pause_after": 0.55, "words": [{"w": "Yes", "t": 0.104}]}, {"slide": 6, "text": "D is too thin.", "start": 2.526, "end": 3.763, "pause_after": 0.55, "words": [{"w": "D", "t": 2.526}, {"w": "is", "t": 2.878}, {"w": "too", "t": 3.021}, {"w": "thin", "t": 3.294}]}, {"slide": 6, "text": "Its width is one, and one is under three.", "start": 4.948, "end": 7.904, "pause_after": 0.55, "words": [{"w": "Its", "t": 4.948}, {"w": "width", "t": 5.052}, {"w": "is", "t": 5.586}, {"w": "one", "t": 5.742}, {"w": "and", "t": 6.654}, {"w": "one", "t": 6.81}, {"w": "is", "t": 7.084}, {"w": "under", "t": 7.227}, {"w": "three", "t": 7.409}]}, {"slide": 6, "text": "The eye can miss a thin shape on a busy chip.", "start": 8.954, "end": 11.454, "pause_after": 0.55, "words": [{"w": "The", "t": 8.954}, {"w": "eye", "t": 9.019}, {"w": "can", "t": 9.123}, {"w": "miss", "t": 9.241}, {"w": "a", "t": 9.423}, {"w": "thin", "t": 9.475}, {"w": "shape", "t": 9.905}, {"w": "on", "t": 10.517}, {"w": "a", "t": 10.634}, {"w": "busy", "t": 10.699}, {"w": "chip", "t": 11.025}]}, {"slide": 6, "text": "But judging one shape by eye is not a method.", "start": 12.504, "end": 15.499, "pause_after": 0.55, "words": [{"w": "But", "t": 12.504}, {"w": "judging", "t": 12.83}, {"w": "one", "t": 13.298}, {"w": "shape", "t": 13.533}, {"w": "by", "t": 14.106}, {"w": "eye", "t": 14.483}, {"w": "is", "t": 14.692}, {"w": "not", "t": 14.822}, {"w": "a", "t": 15.004}, {"w": "method", "t": 15.03}]}, {"slide": 6, "text": "We need one rule that measures every shape the same way.", "start": 16.534, "end": 20.297, "pause_after": 1.0, "words": [{"w": "We", "t": 16.534}, {"w": "need", "t": 16.625}, {"w": "one", "t": 16.873}, {"w": "rule", "t": 17.25}, {"w": "that", "t": 17.628}, {"w": "measures", "t": 17.81}, {"w": "every", "t": 18.552}, {"w": "shape", "t": 18.852}, {"w": "the", "t": 19.49}, {"w": "same", "t": 19.581}, {"w": "way", "t": 19.92}]}, {"slide": 7, "text": "Take one shape at a time.", "start": 21.782, "end": 22.98, "pause_after": 0.55, "words": [{"w": "Take", "t": 21.782}, {"w": "one", "t": 21.951}, {"w": "shape", "t": 22.147}, {"w": "at", "t": 22.498}, {"w": "a", "t": 22.563}, {"w": "time", "t": 22.589}]}, {"slide": 7, "text": "Subtract its left side from its right side.", "start": 24.191, "end": 26.626, "pause_after": 0.55, "words": [{"w": "Subtract", "t": 24.191}, {"w": "its", "t": 24.751}, {"w": "left", "t": 24.855}, {"w": "side", "t": 25.233}, {"w": "from", "t": 25.689}, {"w": "its", "t": 25.819}, {"w": "right", "t": 25.923}, {"w": "side", "t": 26.144}]}, {"slide": 7, "text": "That difference is the width.", "start": 27.682, "end": 29.336, "pause_after": 0.55, "words": [{"w": "That", "t": 27.682}, {"w": "difference", "t": 27.878}, {"w": "is", "t": 28.542}, {"w": "the", "t": 28.698}, {"w": "width", "t": 28.802}]}, {"slide": 7, "text": "Subtract its bottom side from its top side.", "start": 30.368, "end": 32.803, "pause_after": 0.55, "words": [{"w": "Subtract", "t": 30.368}, {"w": "its", "t": 30.902}, {"w": "bottom", "t": 31.032}, {"w": "side", "t": 31.475}, {"w": "from", "t": 31.879}, {"w": "its", "t": 32.009}, {"w": "top", "t": 32.113}, {"w": "side", "t": 32.36}]}, {"slide": 7, "text": "That difference is the height.", "start": 33.835, "end": 35.346, "pause_after": 0.55, "words": [{"w": "That", "t": 33.835}, {"w": "difference", "t": 34.031}, {"w": "is", "t": 34.734}, {"w": "the", "t": 34.838}, {"w": "height", "t": 34.916}]}, {"slide": 7, "text": "For D, the width is one and the height is six.", "start": 36.416, "end": 40.466, "pause_after": 1.0, "words": [{"w": "For", "t": 36.416}, {"w": "D", "t": 36.573}, {"w": "the", "t": 37.354}, {"w": "width", "t": 37.484}, {"w": "is", "t": 38.135}, {"w": "one", "t": 38.291}, {"w": "and", "t": 39.02}, {"w": "the", "t": 39.112}, {"w": "height", "t": 39.177}, {"w": "is", "t": 39.685}, {"w": "six", "t": 39.802}]}, {"slide": 8, "text": "Now take the smaller of the two numbers.", "start": 41.948, "end": 44.084, "pause_after": 0.55, "words": [{"w": "Now", "t": 41.948}, {"w": "take", "t": 42.183}, {"w": "the", "t": 42.417}, {"w": "smaller", "t": 42.521}, {"w": "of", "t": 43.107}, {"w": "the", "t": 43.185}, {"w": "two", "t": 43.276}, {"w": "numbers", "t": 43.524}]}, {"slide": 8, "text": "That smaller number is called the thin of the shape.", "start": 45.114, "end": 47.953, "pause_after": 0.55, "words": [{"w": "That", "t": 45.114}, {"w": "smaller", "t": 45.244}, {"w": "number", "t": 45.7}, {"w": "is", "t": 46.39}, {"w": "called", "t": 46.52}, {"w": "the", "t": 46.833}, {"w": "thin", "t": 46.924}, {"w": "of", "t": 47.367}, {"w": "the", "t": 47.432}, {"w": "shape", "t": 47.484}]}, {"slide": 8, "text": "The thin of D is one.", "start": 48.976, "end": 50.565, "pause_after": 0.55, "words": [{"w": "The", "t": 48.976}, {"w": "thin", "t": 49.054}, {"w": "of", "t": 49.289}, {"w": "D", "t": 49.445}, {"w": "is", "t": 50.031}, {"w": "one", "t": 50.161}]}, {"slide": 8, "text": "It is the width here, because one is smaller than six.", "start": 51.601, "end": 54.492, "pause_after": 0.55, "words": [{"w": "It", "t": 51.601}, {"w": "is", "t": 51.666}, {"w": "the", "t": 51.757}, {"w": "width", "t": 51.862}, {"w": "here", "t": 52.096}, {"w": "because", "t": 52.448}, {"w": "one", "t": 52.812}, {"w": "is", "t": 53.099}, {"w": "smaller", "t": 53.203}, {"w": "than", "t": 53.645}, {"w": "six", "t": 53.776}]}, {"slide": 8, "text": "A long ribbon is thin, however long it is.", "start": 55.511, "end": 58.831, "pause_after": 0.55, "words": [{"w": "A", "t": 55.511}, {"w": "long", "t": 55.563}, {"w": "ribbon", "t": 56.019}, {"w": "is", "t": 56.475}, {"w": "thin", "t": 56.696}, {"w": "however", "t": 57.399}, {"w": "long", "t": 57.842}, {"w": "it", "t": 58.311}, {"w": "is", "t": 58.389}]}, {"slide": 8, "text": "The thin is a property of the shape alone.", "start": 59.866, "end": 62.275, "pause_after": 1.0, "words": [{"w": "The", "t": 59.866}, {"w": "thin", "t": 59.957}, {"w": "is", "t": 60.413}, {"w": "a", "t": 60.53}, {"w": "property", "t": 60.621}, {"w": "of", "t": 61.338}, {"w": "the", "t": 61.429}, {"w": "shape", "t": 61.494}, {"w": "alone", "t": 61.819}]}, {"slide": 9, "text": "Do not use the area.", "start": 63.77, "end": 64.929, "pause_after": 0.55, "words": [{"w": "Do", "t": 63.77}, {"w": "not", "t": 63.835}, {"w": "use", "t": 64.07}, {"w": "the", "t": 64.356}, {"w": "area", "t": 64.434}]}, {"slide": 9, "text": "Area multiplies width by height.", "start": 66.192, "end": 68.627, "pause_after": 0.55, "words": [{"w": "Area", "t": 66.192}, {"w": "multiplies", "t": 66.687}, {"w": "width", "t": 67.533}, {"w": "by", "t": 67.976}, {"w": "height", "t": 68.145}]}, {"slide": 9, "text": "A shape one wide and one hundred tall has area one hundred.", "start": 69.633, "end": 73.526, "pause_after": 0.55, "words": [{"w": "A", "t": 69.633}, {"w": "shape", "t": 69.685}, {"w": "one", "t": 70.024}, {"w": "wide", "t": 70.271}, {"w": "and", "t": 71.0}, {"w": "one", "t": 71.17}, {"w": "hundred", "t": 71.326}, {"w": "tall", "t": 71.586}, {"w": "has", "t": 72.185}, {"w": "area", "t": 72.511}, {"w": "one", "t": 72.875}, {"w": "hundred", "t": 73.084}]}, {"slide": 9, "text": "Yet its thin is only one.", "start": 74.564, "end": 76.413, "pause_after": 0.55, "words": [{"w": "Yet", "t": 74.564}, {"w": "its", "t": 74.642}, {"w": "thin", "t": 74.812}, {"w": "is", "t": 75.463}, {"w": "only", "t": 75.71}, {"w": "one", "t": 76.036}]}, {"slide": 9, "text": "Area grows quickly when a shape gets longer.", "start": 77.429, "end": 81.127, "pause_after": 0.55, "words": [{"w": "Area", "t": 77.429}, {"w": "grows", "t": 77.95}, {"w": "quickly", "t": 78.796}, {"w": "when", "t": 79.656}, {"w": "a", "t": 79.799}, {"w": "shape", "t": 79.838}, {"w": "gets", "t": 80.307}, {"w": "longer", "t": 80.541}]}, {"slide": 9, "text": "A big area can hide a very thin shape.", "start": 82.144, "end": 84.488, "pause_after": 1.0, "words": [{"w": "A", "t": 82.144}, {"w": "big", "t": 82.222}, {"w": "area", "t": 82.496}, {"w": "can", "t": 82.938}, {"w": "hide", "t": 83.056}, {"w": "a", "t": 83.329}, {"w": "very", "t": 83.355}, {"w": "thin", "t": 83.681}, {"w": "shape", "t": 83.993}]}, {"slide": 10, "text": "Here is a shape that is four wide and four tall.", "start": 85.989, "end": 88.698, "pause_after": 0.55, "words": [{"w": "Here", "t": 85.989}, {"w": "is", "t": 86.158}, {"w": "a", "t": 86.263}, {"w": "shape", "t": 86.302}, {"w": "that", "t": 86.836}, {"w": "is", "t": 86.966}, {"w": "four", "t": 87.083}, {"w": "wide", "t": 87.552}, {"w": "and", "t": 87.929}, {"w": "four", "t": 87.994}, {"w": "tall", "t": 88.307}]}, {"slide": 10, "text": "Its area is sixteen.", "start": 89.742, "end": 91.578, "pause_after": 0.55, "words": [{"w": "Its", "t": 89.742}, {"w": "area", "t": 89.95}, {"w": "is", "t": 90.732}, {"w": "sixteen", "t": 90.875}]}, {"slide": 10, "text": "Pause and guess: what is its thin?", "start": 92.646, "end": 94.521, "pause_after": 3.0, "words": [{"w": "Pause", "t": 92.646}, {"w": "and", "t": 92.92}, {"w": "guess", "t": 93.011}, {"w": "what", "t": 93.779}, {"w": "is", "t": 93.896}, {"w": "its", "t": 93.987}, {"w": "thin", "t": 94.118}]}]}, "lang": "en", "subs": {"fr": ["Oui.", "D est trop thin.", "Sa largeur est un, et un est en dessous de trois.", "L'œil peut rater une forme thin sur une puce chargée.", "Mais juger une forme à l'œil n'est pas une méthode.", "Il nous faut une règle qui mesure chaque forme de la même façon.", "Prenez une forme à la fois.", "Soustrayez son côté gauche de son côté droit.", "Cette différence est la largeur.", "Soustrayez son côté bas de son côté haut.", "Cette différence est la hauteur.", "Pour D, la largeur est un et la hauteur est six.", "Prenez maintenant le plus petit des deux nombres.", "Ce plus petit nombre s'appelle le thin de la forme.", "Le thin de D est un.", "C'est la largeur ici, car un est plus petit que six.", "Un long ruban est thin, aussi long soit-il.", "Le thin est une propriété de la forme seule.", "N'utilisez pas l'aire.", "L'aire multiplie la largeur par la hauteur.", "Une forme large d'un et haute de cent a une aire de cent.", "Pourtant, son thin vaut seulement un.", "L'aire grandit vite quand une forme s'allonge.", "Une grande aire peut cacher une forme très thin.", "Voici une forme large de quatre et haute de quatre.", "Son aire est seize.", "Pause et devinez : quel est son thin ?"], "zh": ["是。", "D 太 thin 了。", "它的宽度是 1，而 1 小于 3。", "在密集的芯片上，眼睛可能漏掉 thin 的图形。", "但用眼睛判断一个图形不是方法。", "我们需要一条对所有图形都同样测量的规则。", "每次取一个图形。", "用右边减去左边。", "这个差就是宽度。", "用上边减去下边。", "这个差就是高度。", "对于 D，宽度是 1，高度是 6。", "现在取这两个数中较小的一个。", "这个较小的数叫作图形的 thin。", "D 的 thin 是 1。", "这里它是宽度，因为 1 小于 6。", "长条图形是 thin 的，无论它有多长。", "thin 是图形本身的一个属性。", "不要使用面积。", "面积等于宽度乘以高度。", "一个宽 1、高 100 的图形面积是 100。", "但它的 thin 只有 1。", "图形越长，面积增长得越快。", "很大的面积可能藏住一个非常 thin 的图形。", "这里有一个宽 4、高 4 的图形。", "它的面积是 16。", "暂停猜一猜：它的 thin 是多少？"]}, "storageKey": "lab04-lesson-speed"});
+</script>
+</body>
+</html>

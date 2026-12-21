@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 04 — Single-layer region (width) · Pattern matching for EDA</title>
+  <meta name="description" content="Lab 04 of the Pattern matching for EDA course: judging one shape alone against its layer's min_width rule — thin = min(w, h), not the area — told in five short animated lessons, with an interactive browser lab, a Python checker and a quiz.">
+  <link rel="alternate" hreflang="fr" href="fr/index.html">
+  <link rel="alternate" hreflang="zh" href="zh/index.html">
+  <link rel="preload" href="fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <span class="crumb">Pattern matching for EDA · <strong>Lab 04</strong></span>
+      <nav class="toc" aria-label="On this page">
+        <a href="#lessons">Lessons</a>
+        <a href="#lab">Interactive lab</a>
+        <a href="#implement">Implement</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#transcript">Transcript</a>
+      <nav class="langs" aria-label="Language" data-cur="en" data-base="./">
+        <a href="index.html" data-lang="en" hreflang="en" lang="en" class="on">EN</a>
+        <a href="fr/index.html" data-lang="fr" hreflang="fr" lang="fr">FR</a>
+        <a href="zh/index.html" data-lang="zh" hreflang="zh" lang="zh">中文</a>
+      </nav>
+        <button type="button" id="theme-toggle" class="theme-toggle" data-dark="Dark" data-light="Light" aria-label="Switch the light / dark theme" title="Light / dark theme (remembered; also applies to the lessons and the lab)">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">Lab 04 · Pattern matching</p>
+        <h1>Single-layer region (width)</h1>
+        <p class="lead">Lab 03 compared pairs of shapes for space. This lab looks at one shape alone: a rectangle is too thin when its smaller side — its thin, min(width, height), never the area — falls below its own layer's min_width limit. Five shapes on three layers, one rule per layer, and exactly one marker on the canonical chip.</p>
+      </div>
+    </div>
+
+    <section id="lessons">
+    <div class="wrap wrap-wide">
+      <div class="card lessons-head">
+        <h2>Animated lessons</h2>
+        <p>Five short lessons, drawn live in the browser and told by a voice. The next one starts by itself; pause and guess when a question appears. The voice follows the language of this page, and the subtitles menu under each lesson also offers the other languages.</p>
+      </div>
+      <div class="card lessons-card">
+        <iframe class="lesson-player" src="lessons/index.html" title="Animated lesson" allow="autoplay" style="width:100%;border:0;min-height:700px"></iframe>
+      </div>
+      <script>
+addEventListener("message", (e) => { const f = document.querySelector(".lesson-player");
+  if (f && e.source === f.contentWindow && e.data && e.data.lessonPlayer && e.data.ev === "height") f.style.height = e.data.h + 16 + "px"; });
+      </script>
+    </div>
+  </section>
+
+    <div class="wrap">
+    <section id="lab">
+      <h2>Interactive lab</h2>
+      <div class="card lab-grid">
+        <a href="tools/single-layer-region/index.html"><img src="img/lab-starter.webp" loading="lazy" alt="The single-layer region browser lab: the chip with its five shapes on three layers, the measurer and the challenge panel"></a>
+        <div>
+          <p>Run it and play with it, right in the browser:</p>
+          <ul>
+            <li>Click a shape on the chip (or use its button): the measurer shows its width, height, thin = min(w, h) and the verdict against its own layer&#x27;s limit.</li>
+<li>Record the markers yourself — the challenges check your recorded list against the golden, never a button that runs the match for you.</li>
+<li>Drag the min_width slider and watch the verdicts flip; read the per-shape trace table and the match replay, one shape at a time.</li>
+<li>Nothing passes until you do it yourself: on load, on Start, from a preset or from the study reveal, no challenge passes.</li>
+          </ul>
+          <p>Ten challenges, from Intro to Stretch, check the measurements and markers you produced, not the button you pressed. Editing after the study reveal taints the view until you reset to the starter.</p>
+          <div class="btns"><a class="btn primary" href="tools/single-layer-region/index.html">Open the lab</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="implement">
+      <h2>Implement (Track A)</h2>
+      <p>Write <code>width</code>, <code>height</code>, <code>thin</code> and <code>match_width</code> yourself, from the written rules, and check them against the goldens. The commands below run inside the <a href="https://github.com/yongfu-li/eda-learning">course repository</a>, from <code>courses/learn_pattern_matching/module01-05-single-layer-region/</code>.</p>
+      <div class="files">
+        <a href="examples/tiny_patterns.json" download><code>tiny_patterns.json</code><small>The canonical chip: five shapes on three layers (M1, M2, VIA) and the min_width rules</small></a>
+<a href="examples/width_check.py" download><code>width_check.py</code><small>Golden self-check; --impl checks your code, --vs-node compares with JavaScript, --json writes the lesson data</small></a>
+<a href="examples/ex_equal_limit.json" download><code>ex_equal_limit.json</code><small>thin == limit passes (the comparison is strict)</small></a>
+<a href="examples/ex_area_pitfall.json" download><code>ex_area_pitfall.json</code><small>A 1×100 shape: area 100, thin 1 — area is the wrong metric</small></a>
+<a href="examples/ex_per_layer.json" download><code>ex_per_layer.json</code><small>Each shape is judged by its own layer&#x27;s limit only</small></a>
+<a href="examples/ex_no_rule.json" download><code>ex_no_rule.json</code><small>A layer without a min_width rule is skipped</small></a>
+<a href="examples/ex_input_order.json" download><code>ex_input_order.json</code><small>Markers are emitted in input shape order</small></a>
+<a href="examples/ex_limit_flip.json" download><code>ex_limit_flip.json</code><small>Raise the M1 limit to 5: three markers A, B, D</small></a>
+      </div>
+      <div class="card md">
+        <h1>Examples — Lab 04: single-layer region (width)</h1>
+<p><strong>Goal.</strong> Given rectangles on named layers and a <code>min_width</code> rule per layer, judge <strong>each shape
+alone</strong>: a region whose smallest extent <code>min(w, h)</code> falls below its layer's <code>min_width</code> produces
+one <strong>width marker</strong>. Lab 03 compared pairs of shapes for space; this lab looks at ONE shape
+alone — no pairs exist here. On the canonical chip (<code>examples/tiny_patterns.json</code>, introduced in
+Lab 02 — as you saw there, every rectangle has four edges) the answer is exactly <strong>one</strong> marker:
+on <strong>D</strong>, value <strong>1</strong>, limit <strong>3</strong>. The marker uses the same schema as Lab 03's space markers
+(<code>{type, layer, shapes, value, limit}</code>) — referenced here in one sentence, never re-taught.</p>
+<p>Everything below is produced by the checker; run it yourself:</p>
+<pre><code class="language-bash">python3 examples/width_check.py --show        # every table, with full detail
+python3 examples/width_check.py --vs-node     # + 0-DELTA parity vs the JS core
+</code></pre>
+<h2>API (what to implement)</h2>
+<pre><code class="language-python">def width(s) -&gt; int:
+    &quot;&quot;&quot;w = s['x1'] - s['x0'].&quot;&quot;&quot;
+
+def height(s) -&gt; int:
+    &quot;&quot;&quot;h = s['y1'] - s['y0'].&quot;&quot;&quot;
+
+def thin(s) -&gt; int:
+    &quot;&quot;&quot;Region thinness: min(width(s), height(s)) — NOT the area.&quot;&quot;&quot;
+
+def match_width(shapes, min_width, layer=None) -&gt; list[dict]:
+    &quot;&quot;&quot;All width markers (see the exact rules below); layer=None means all layers.&quot;&quot;&quot;
+</code></pre>
+<p>Shapes are <code>{"id", "layer", "x0", "y0", "x1", "y1"}</code> dicts (integer coordinates — the checker
+rejects non-integer input). <code>min_width</code> maps layer name to limit, e.g. <code>{"M1": 3, "M2": 3,
+"VIA": 2}</code>. Check your file with <code>python3 examples/width_check.py --impl my_impl.py</code>;
+missing functions are reported <code>SKIP</code>.</p>
+<h2>The exact rules</h2>
+<ol>
+<li><strong>One shape at a time.</strong> Width is an intrinsic per-shape property; no pairs exist here.</li>
+<li><strong>thin = min(w, h)</strong>, with <code>w = x1 - x0</code> and <code>h = y1 - y0</code>. <strong>Not the area</strong>: a 1×100 shape
+   has area 100 but thin 1, and violates.</li>
+<li><strong>Per-layer limit lookup.</strong> <code>limit = min_width[shape["layer"]]</code>; a shape is <strong>never</strong> judged
+   by another layer's limit.</li>
+<li><strong>No rule, no marker.</strong> A shape whose layer has no <code>min_width</code> entry is skipped.</li>
+<li><strong>Strict comparison.</strong> A marker is produced only when <code>thin &lt; limit</code>; <code>thin == limit</code>
+   <strong>passes</strong> (canonical B: thin 3 vs M1's 3; V: thin 2 vs VIA's 2).</li>
+<li><strong>Marker schema.</strong> <code>{"type": "width", "layer": layer, "shapes": [id], "value": thin,
+   "limit": limit}</code> — the same marker schema as Lab 03's space markers.</li>
+<li><strong>Input shape order.</strong> Markers are emitted in input shape order; an optional <code>layer</code> filter
+   restricts the run to one layer. There is no tie-break: the order is exactly the input order.</li>
+<li><strong>Integer coordinates.</strong> Non-integer input is rejected up front (the canonical instance is
+   integer-only, which keeps the Python and JS twins value-equal).</li>
+</ol>
+<h2>Pseudocode</h2>
+<pre><code class="language-text">match_width(shapes, min_width, layer=None):
+    markers = []
+    for s in shapes, in input order:              # one shape at a time; no pairs
+        if layer is not None and s.layer != layer: continue   # optional layer filter
+        limit = min_width[s.layer]                # the shape's OWN layer limit
+        if limit is missing: continue             # no rule -&gt; skipped
+        thin = min(s.x1 - s.x0, s.y1 - s.y0)      # NOT the area
+        if thin &lt; limit:                          # strict: thin == limit passes
+            markers.append({type: &quot;width&quot;, layer: s.layer,
+                            shapes: [s.id], value: thin, limit: limit})
+    return markers                                # input shape order; no tie-break
+</code></pre>
+<h2>Golden tables (pasted from <code>python3 examples/width_check.py --show</code> and <code>--json</code>)</h2>
+<p>Canonical chip (<code>tiny_patterns.json</code>): A M1 (2,2)-(10,6) · B M1 (11,2)-(15,5) · D M1 (18,2)-(19,8) ·
+C M2 (4,8)-(14,12) · V VIA (5,3)-(7,5); <code>min_width</code> {M1: 3, M2: 3, VIA: 2}.</p>
+<p>Per-shape measurements (the trace table, from <code>width_check.py --json</code> → <code>measurements</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Layer</th>
+<th>w</th>
+<th>h</th>
+<th>thin = min(w,h)</th>
+<th>limit</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>M1</td>
+<td>8</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>B</td>
+<td>M1</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>pass (equality)</td>
+</tr>
+<tr>
+<td>D</td>
+<td>M1</td>
+<td>1</td>
+<td>6</td>
+<td>1</td>
+<td>3</td>
+<td><strong>violation</strong></td>
+</tr>
+<tr>
+<td>C</td>
+<td>M2</td>
+<td>10</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>V</td>
+<td>VIA</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>pass (equality)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Expected</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>match/canonical_all</code></td>
+<td>exactly 1 marker <code>{type: width, layer: M1, shapes: [D], value: 1, limit: 3}</code></td>
+<td>only D violates (checker <code>func/thin_D</code>)</td>
+</tr>
+<tr>
+<td><code>match/canonical_m1</code></td>
+<td>same single D marker</td>
+<td>layer filter M1</td>
+</tr>
+<tr>
+<td><code>match/canonical_m2</code></td>
+<td><code>[]</code></td>
+<td>C (M2) thin 4 ≥ 3</td>
+</tr>
+<tr>
+<td><code>match/canonical_via</code></td>
+<td><code>[]</code></td>
+<td>V (VIA) thin 2 == 2: equality passes</td>
+</tr>
+<tr>
+<td><code>match/canonical_reversed</code></td>
+<td>same single D marker</td>
+<td>reversed input changes nothing (per-shape rule)</td>
+</tr>
+<tr>
+<td><code>match/p1_equal_limit</code></td>
+<td>1 marker <code>[F]</code> value <strong>2</strong> limit 3</td>
+<td>E thin 3 == 3 passes (strict <code>&lt;</code>); F thin 2 &lt; 3 flagged</td>
+</tr>
+<tr>
+<td><code>match/p2_area_pitfall</code></td>
+<td>1 marker <code>[G]</code> value <strong>1</strong></td>
+<td>G is 1×100: area 100 would pass, thin 1 violates</td>
+</tr>
+<tr>
+<td><code>match/p3_per_layer</code></td>
+<td>1 marker <code>[Q]</code> value 2 limit 3</td>
+<td>P (VIA, thin 2 == VIA's 2) passes; Q (M1) judged by M1's 3, never VIA's</td>
+</tr>
+<tr>
+<td><code>match/p4_no_rule</code></td>
+<td><code>[]</code></td>
+<td>R is on M3 (no rule): skipped, though thin 1 would violate any limit</td>
+</tr>
+<tr>
+<td><code>match/p5_input_order</code></td>
+<td>2 markers <code>[Z]</code> v1 then <code>[Y]</code> v2</td>
+<td>list order = input shape order</td>
+</tr>
+<tr>
+<td><code>match/p5_reversed</code></td>
+<td>2 markers <code>[Y]</code> v2 then <code>[Z]</code> v1</td>
+<td>reversed input reverses the list</td>
+</tr>
+<tr>
+<td><code>match/p6_wide_flat</code></td>
+<td>1 marker <code>[W]</code> value 2</td>
+<td>w 10, h 2 → thin 2 (catches w-only implementations)</td>
+</tr>
+<tr>
+<td><code>match/p7_tall_thin</code></td>
+<td>1 marker <code>[T]</code> value 2</td>
+<td>w 2, h 10 → thin 2 (catches h-only implementations)</td>
+</tr>
+</tbody>
+</table>
+<p>Function tables (<code>func/*</code>): width A 8 · B 4 · D 1 · C 10 · V 2 · G 1 · W 10 · T 2; height A 4 ·
+B 3 · D 6 · C 4 · V 2 · G 100 · W 2 · T 10; thin = min of the two per shape (G: min(1, 100) = 1 —
+area 100 is the wrong metric).</p>
+<p>Extra example files (each flips exactly one idea; all in <code>examples/</code>):</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Idea</th>
+<th>Checker result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ex_equal_limit.json</code></td>
+<td>thin == limit passes</td>
+<td>1 marker <code>[F]</code> value 2 limit 3 (E thin 3 == 3 passes)</td>
+</tr>
+<tr>
+<td><code>ex_area_pitfall.json</code></td>
+<td>area is the wrong metric</td>
+<td>1 marker <code>[G]</code> value 1 (1×100, area 100)</td>
+</tr>
+<tr>
+<td><code>ex_per_layer.json</code></td>
+<td>own layer's limit only</td>
+<td>1 marker <code>[Q]</code> value 4 limit <strong>5</strong> (P on M1 passes 4 ≥ 3 though it would fail M2's 5)</td>
+</tr>
+<tr>
+<td><code>ex_no_rule.json</code></td>
+<td>no-rule layer skipped</td>
+<td>1 marker <code>[S]</code> value 1 (R on M3 skipped)</td>
+</tr>
+<tr>
+<td><code>ex_input_order.json</code></td>
+<td>input shape order</td>
+<td>2 markers <code>[Z]</code> v1, <code>[Y]</code> v2</td>
+</tr>
+<tr>
+<td><code>ex_limit_flip.json</code></td>
+<td>the limit flips verdicts</td>
+<td>min_width M1 = 5 → 3 markers <code>[A]</code> v4, <code>[B]</code> v3, <code>[D]</code> v1 (input order)</td>
+</tr>
+</tbody>
+</table>
+<p>The min_width trade-off (the slider idea), canonical shapes, from <code>sweep/limit_sweep</code>
+(M2 stays 3, VIA stays 2):</p>
+<table>
+<thead>
+<tr>
+<th>min_width.M1</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>markers</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>(M1 thins are A 4, B 3, D 1: a shape violates exactly when its thin &lt; the limit. C and V never
+flag in this range.)</p>
+<h2>Try these</h2>
+<pre><code class="language-bash"># full self-check with every table in detail
+python3 examples/width_check.py --show
+
+# check your own implementation (SKIP = function not written yet)
+python3 examples/width_check.py --impl my_impl.py
+
+# 0-DELTA parity with the browser lab's JavaScript core (node required)
+python3 examples/width_check.py --vs-node
+
+# the lesson-animator pattern-scene data file (Stage 5b --data input)
+python3 examples/width_check.py --json &gt; /tmp/pattern-data.json
+python3 examples/width_check.py --json --data examples/ex_limit_flip.json
+
+# proof the tables bite: each wrong/ file must FAIL (exit code 1)
+python3 examples/width_check.py --impl examples/wrong/wrong_area_metric.py
+python3 examples/width_check.py --impl examples/wrong/wrong_constant_answer.py
+</code></pre>
+<p>The <code>examples/wrong/</code> gallery — each file breaks exactly one rule and the checker catches it
+(FAIL counts measured by running <code>--impl</code> on each file):</p>
+<table>
+<thead>
+<tr>
+<th>Wrong file</th>
+<th>Defect</th>
+<th>Caught by (measured)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wrong_area_metric.py</code></td>
+<td>thin = area (w×h)</td>
+<td>16 match tables + 8 <code>func/thin_*</code> + <code>limit_sweep</code> + quiz q1, q2, q4–q7 (31 FAIL)</td>
+</tr>
+<tr>
+<td><code>wrong_equal_fails.py</code></td>
+<td><code>thin &lt;= limit</code> produces</td>
+<td><code>canonical_all/m1/via/reversed</code>, <code>p1_equal_limit</code>, <code>p3_per_layer</code>, <code>ex_equal_limit</code>, <code>limit_sweep</code>, quiz q1, q2 (10 FAIL)</td>
+</tr>
+<tr>
+<td><code>wrong_cross_layer_limit.py</code></td>
+<td>every shape judged by M1's limit</td>
+<td><code>canonical_all/via/reversed</code>, <code>p3_per_layer</code>, <code>p4_no_rule</code>, <code>ex_per_layer</code>, <code>ex_no_rule</code>, <code>limit_sweep</code>, quiz q1, q2, q7, q8 (12 FAIL)</td>
+</tr>
+<tr>
+<td><code>wrong_no_rule_flags.py</code></td>
+<td>unruled layer treated as limit 999</td>
+<td><code>p4_no_rule</code>, <code>ex_no_rule</code>, quiz q8 (3 FAIL)</td>
+</tr>
+<tr>
+<td><code>wrong_input_order.py</code></td>
+<td>markers sorted by shape id</td>
+<td><code>p5_input_order</code>, <code>ex_input_order</code> (2 FAIL)</td>
+</tr>
+<tr>
+<td><code>wrong_constant_answer.py</code></td>
+<td>memorized golden, inputs ignored</td>
+<td>every non-canonical table: 8 probes + 6 examples + <code>canonical_m2/via</code> + <code>limit_sweep</code> + quiz q7, q8 (19 FAIL); passes <code>canonical_all</code> by construction — that is the trap</td>
+</tr>
+<tr>
+<td><code>wrong_uses_width_only.py</code></td>
+<td>thin = w only</td>
+<td><code>p6_wide_flat</code>, <code>ex_limit_flip</code>, <code>func/thin_A/B/C/W</code>, <code>limit_sweep</code>, quiz q5 (8 FAIL); passes the canonical tables because D's w == thin == 1 — that is the trap</td>
+</tr>
+<tr>
+<td><code>wrong_mutates_input.py</code></td>
+<td>sorts/rewrites the caller's shapes</td>
+<td>the input-integrity check on 7 match tables (<code>canonical_*</code>, <code>p5_input_order</code>, <code>ex_input_order</code>) — a check that changes state is not a check</td>
+</tr>
+</tbody>
+</table>
+<h2>Starter prompts (ask <em>why</em>)</h2>
+<ul>
+<li>Explain in one sentence why D (1×6) produces a marker while B (4×3) does not.</li>
+<li>Why does <code>ex_area_pitfall.json</code> flag a shape whose area is 100?</li>
+<li>Why does B pass at exactly thin 3 against limit 3 — and what would change if the comparison
+  were <code>&lt;=</code>?</li>
+<li>On <code>ex_per_layer.json</code>, why is P (thin 4) safe on M1 but Q (thin 4) flagged on M2?</li>
+<li>What happens to a shape on a layer with no <code>min_width</code> rule — and why is skipping it safer
+  than guessing a limit?</li>
+<li>On <code>ex_limit_flip.json</code>, which shapes violate at min_width 3, at 4, and at 5? Why?</li>
+</ul>
+<h2>Next lab</h2>
+<p>Checking every shape one at a time is manual work — Lab 05 systematizes it with enter/leave
+scanline events sorted by x.</p>
+      </div>
+    </section>
+
+    <section id="quiz">
+      <h2>Quiz</h2>
+      <p>8 quick questions on this lab. Pick an answer for each, then check.</p>
+      <div class="card quiz" id="quiz-root"
+           data-check="Check my answers" data-reset="Reset" data-pass="passed"
+           data-fail="try again" data-true="True" data-false="False"></div>
+      <script type="application/json" id="quiz-data">{"id": "module01-05-single-layer-region", "title": "", "items": [{"id": "q1", "type": "multiple_choice", "prompt": "On the canonical chip, how many width markers does match_width return across all layers?", "choices": ["0", "1", "2", "5"], "answer": 1, "explain": "Only D violates (thin 1 < min_width[M1] 3); A (thin 4), B (thin 3 = limit), C (M2, thin 4) and V (VIA, thin 2 = limit) all pass, so exactly 1 marker (checker: match/canonical_all)."}, {"id": "q2", "type": "multiple_choice", "prompt": "Which shape receives the width marker on the canonical chip?", "choices": ["A", "B", "D", "V"], "answer": 2, "explain": "D is 1x6 on M1: thin = min(1, 6) = 1 < min_width[M1] 3, so the single marker is on D (checker: match/canonical_all, quiz/q2 recomputes it)."}, {"id": "q3", "type": "multiple_choice", "prompt": "What is min_width for layer M1 on the canonical chip?", "choices": ["2", "3", "4", "1"], "answer": 1, "explain": "The rules block of tiny_patterns.json sets min_width M1 = 3 (checker: quiz/q3 recomputes it from the JSON)."}, {"id": "q4", "type": "multiple_choice", "prompt": "D is 1x6 on M1. What value does its width marker carry?", "choices": ["6", "1", "3", "7"], "answer": 1, "explain": "The marker value is thin = min(w, h) = min(1, 6) = 1, not the height 6 and not the area 6 (checker: func/thin_D, match/canonical_all)."}, {"id": "q5", "type": "multiple_choice", "prompt": "B is 4x3 on M1 and min_width[M1] is 3. Does B produce a width marker?", "choices": ["Yes: thin 3 < limit 3", "No: thin 3 equals the limit 3, and equality passes", "Yes: area 12 > 3", "No: B is on M2"], "answer": 1, "explain": "The comparison is strict (thin < limit); B's thin = min(4, 3) = 3 equals the limit 3, so B passes (checker: match/canonical_all, quiz/q5 recomputes thin and the limit)."}, {"id": "q6", "type": "multiple_choice", "prompt": "ex_area_pitfall.json: G is 1x100 on M1 (area 100) and min_width[M1] is 3. What does match_width return?", "choices": ["No marker: area 100 passes", "One marker with value 100", "One marker with value 1", "Two markers"], "answer": 2, "explain": "The metric is thin = min(w, h) = min(1, 100) = 1, not the area: 1 < 3 violates, so one marker with value 1 (checker: match/ex_area_pitfall, match/p2_area_pitfall)."}, {"id": "q7", "type": "multiple_choice", "prompt": "ex_per_layer.json: P is on M1 (thin 4) and Q on M2 (thin 4); min_width is {M1: 3, M2: 5}. Which shape is flagged, and with which limit?", "choices": ["P, with limit 3", "Q, with M2's own limit 5", "Both, with limit 3", "Neither"], "answer": 1, "explain": "Each shape is judged by its OWN layer's limit: P (M1) passes 4 >= 3 although it would fail M2's 5; Q (M2) is flagged with M2's own limit 5 (checker: match/ex_per_layer, match/p3_per_layer)."}, {"id": "q8", "type": "multiple_choice", "prompt": "A shape sits on a layer that has no min_width rule. What happens to it?", "choices": ["It is flagged with limit 0", "It is skipped: no marker", "It crashes the matcher", "It uses M1's limit"], "answer": 1, "explain": "A layer without a min_width entry is skipped: no limit exists, so no marker can be produced (checker: match/p4_no_rule, match/ex_no_rule, quiz/q8 recomputes it)."}]}</script>
+    </section>
+
+    <section id="transcript">
+      <details class="card transcript">
+        <summary>Full narration transcript</summary>
+        <h3>One shape alone</h3><p>Lab 03 compared pairs of shapes for space. This lab looks at one shape alone. How thin is too thin? A single region can break a rule all by itself. One bad shape can fail a whole chip. By the end, you will measure thinness and read width markers yourself.</p>
+<h3>The same chip</h3><p>This is the same chip as in Lab 02 and Lab 03. Five rectangles sit on three layers. A, B and D sit on M1. C sits on M2, and V is a via. Each layer keeps its own colour, so the layers are easy to tell apart. No pairs are formed in this lab.</p>
+<h3>The width rule</h3><p>Every layer can have a minimum width rule. It is called min width. On M1, the minimum width is three. On M2, it is also three. On the via layer, it is two. A shape that is too thin breaks the rule.</p>
+<h3>Width and height</h3><p>Each rectangle has a width and a height. The width is its horizontal extent. The height is its vertical extent. A square has equal width and height. A width rule must look at both numbers. One shape is measured at a time.</p>
+<h3>Pause and guess</h3><p>Look at D on M1. D is one wide and six tall. The limit on M1 is three. Pause and guess: is D too thin for M1?</p>
+<h3>Yes: D is too thin</h3><p>Yes. D is too thin. Its width is one, and one is under three. The eye can miss a thin shape on a busy chip. But judging one shape by eye is not a method. We need one rule that measures every shape the same way.</p>
+<h3>Measuring one shape</h3><p>Take one shape at a time. Subtract its left side from its right side. That difference is the width. Subtract its bottom side from its top side. That difference is the height. For D, the width is one and the height is six.</p>
+<h3>The thin of a shape</h3><p>Now take the smaller of the two numbers. That smaller number is called the thin of the shape. The thin of D is one. It is the width here, because one is smaller than six. A long ribbon is thin, however long it is. The thin is a property of the shape alone.</p>
+<h3>Not the area</h3><p>Do not use the area. Area multiplies width by height. A shape one wide and one hundred tall has area one hundred. Yet its thin is only one. Area grows quickly when a shape gets longer. A big area can hide a very thin shape.</p>
+<h3>Pause and guess</h3><p>Here is a shape that is four wide and four tall. Its area is sixteen. Pause and guess: what is its thin?</p>
+<h3>Four</h3><p>Four. The width is four and the height is four. The smaller of the two is four. So the thin is four. The area of sixteen was a distraction.</p>
+<h3>The comparison</h3><p>Here is the comparison that decides everything. A shape breaks the rule only when its thin is smaller than the limit. If the thin is larger, the shape passes. Only one comparison is made per shape. The limit comes from the layer of the shape.</p>
+<h3>Strictly smaller</h3><p>The comparison is strict. Only a smaller thin breaks the rule. A thin exactly equal to the limit passes. Equality is not a violation. Keep this strictness in mind for what follows.</p>
+<h3>B passes by equality</h3><p>Look at B on M1. B is four wide and three tall. The thin of B is three. The limit on M1 is three. B sits exactly at the limit. Three equals three, so B passes.</p>
+<h3>V passes by equality</h3><p>The via V is two wide and two tall. The thin of V is two. The limit on the via layer is two. Two equals two, so V passes as well.</p>
+<h3>Pause and guess</h3><p>Look at A on M1. A is eight wide and four tall. Pause and guess: does A break the width rule?</p>
+<h3>No: A passes</h3><p>No. The thin of A is four, and four is over three. So A passes. No marker appears for A. Now the limit itself deserves a closer look. Each shape is judged by its own layer&#x27;s limit.</p>
+<h3>Your own layer&#x27;s limit</h3><p>C sits on M2. The thin of C is four. The limit on M2 is three. Four is over three, so C passes. A limit from M2 is never applied to a shape on M1.</p>
+<h3>Same shape, two verdicts</h3><p>Two identical shapes can get different verdicts. Same width, same height, same area. A shape four by four passes on M1, where the limit is three. The very same shape fails on M2 when the M2 limit is five. Only the shape&#x27;s own layer decides.</p>
+<h3>No rule, no marker</h3><p>Some layers have no width rule at all. A shape on such a layer is skipped. It gets no measurement and no marker. No rule means no check. On our chip, every layer has a rule.</p>
+<h3>The marker</h3><p>When a shape breaks the rule, the matcher records a marker. The marker has the same shape as the space markers of Lab 03. It names the type, which is width. It names the layer and the single shape. It records the thin and the limit. One breaking shape gives one marker.</p>
+<h3>One marker on this chip</h3><p>Shapes are checked in the order they are listed. On our chip, exactly one shape breaks the rule. So exactly one marker appears. It names D, with thin one and limit three. No other shape gets a marker. That single marker is the result our checker expects.</p>
+<h3>Pause and guess</h3><p>Now raise the limit on M1 to five. Think about each M1 shape. Pause and guess: how many markers does M1 get?</p>
+<h3>Three markers</h3><p>Three. All three shapes on M1 break at five. A breaks too, because four is under five. B breaks as well, because three is under five. D still breaks, because one is under five. That makes three markers in total.</p>
+<h3>Lower it again</h3><p>Lower the limit back to three, and only D breaks. At a limit of one, even D passes. The limit decides how strict the check is. Raise it, and more shapes break. Lower it, and some shapes pass again.</p>
+<h3>Your turn: the browser lab</h3><p>Your turn in the browser lab. Click a shape and read its width and height. The measurement appears as soon as you click. The verdict badge tells you pass or violation. Try D first, then B. Then try C on M2.</p>
+<h3>Your turn: the slider and the table</h3><p>Drag the min width slider and watch the verdicts flip. The trace table lists every shape in input order. Each row shows the width, the height, the thin, the limit, and the verdict. Watch a row flip as the limit moves.</p>
+<h3>Your turn: the Python track</h3><p>On the Python track, call the match width function. Check that exactly one marker comes back. It should name D, with thin one and limit three. The checker recomputes every answer from the shapes. The same rules apply in both tracks.</p>
+<h3>Remember</h3><p>Remember. The thin is the smaller of width and height, not the area. A marker appears only when the thin is under the limit. Equality passes. Each shape uses its own layer&#x27;s limit. A layer without a rule is skipped.</p>
+<h3>What comes next</h3><p>Checking every shape one at a time is manual work. Lab 05 systematizes it with scanline events, sorted by position. The method changes, not the rules. Next: the scanline sweep.</p>
+      </details>
+    </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">Lab 04 of the Pattern matching for EDA course, from the <a href="https://github.com/yongfu-li/eda-learning">EDA Algorithms Platform</a> (CC BY 4.0). Review build, not yet merged into the course repository.</div>
+  </footer>
+  <script>
+    // Light/Dark theme: persisted in localStorage ("site-theme") and synced live into the same-origin
+    // lesson player, the lesson pages and the lab via the "storage" event (they carry the same bootstrap).
+    (function () {
+      var KEY = "site-theme", root = document.documentElement, btn = document.getElementById("theme-toggle");
+      function sysDark() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches; }
+      function apply(t) {
+        root.dataset.theme = t;
+        if (btn) btn.textContent = t === "dark" ? btn.dataset.light : btn.dataset.dark;
+      }
+      var t = null; try { t = localStorage.getItem(KEY); } catch (e) {}
+      apply(t === "dark" || t === "light" ? t : (sysDark() ? "dark" : "light"));
+      if (btn) btn.addEventListener("click", function () {
+        var next = root.dataset.theme === "dark" ? "light" : "dark";
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+        apply(next);   // the storage event flips the iframes; this page flips here
+      });
+      window.addEventListener("storage", function (e) {
+        if (e.key !== KEY) return;
+        var v = e.newValue;
+        apply(v === "dark" || v === "light" ? v : (sysDark() ? "dark" : "light"));
+      });
+    })();
+  </script>
+  <script>
+    // EN | FR | 中文: rewrite the URL language segment of the current page (subpath-safe: the segment sits
+    // right after the docs root given by data-base), keeping query and hash. The Light/Dark theme is kept
+    // because it lives in localStorage["site-theme"] and every page reads it back on load.
+    (function () {
+      var nav = document.querySelector("nav.langs");
+      if (!nav) return;
+      var cur = nav.dataset.cur;
+      nav.querySelectorAll("a[data-lang]").forEach(function (a) {
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          var t = a.dataset.lang;
+          var root = new URL(nav.dataset.base, location.href);
+          var rest = location.pathname.slice(root.pathname.length);
+          if (cur !== "en" && rest.indexOf(cur + "/") === 0) rest = rest.slice(cur.length + 1);
+          location.href = root.pathname + (t === "en" ? "" : t + "/") + rest + location.search + location.hash;
+        });
+      });
+    })();
+  </script>
+  <script src="quiz.js"></script>
+</body>
+</html>

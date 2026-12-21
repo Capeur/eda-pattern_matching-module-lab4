@@ -1,0 +1,156 @@
+{
+ "scene": "pattern",
+ "pageTitle": {
+  "en": "Lab 04 · Part 1 — One shape alone",
+  "fr": "Lab 04 · partie 1 — Une seule forme",
+  "zh": "实验 04 · 第 1 部分 — 单个图形"
+ },
+ "eyebrow": {
+  "en": "learn_pattern_matching · Lab 04 · animated lesson",
+  "fr": "learn_pattern_matching · Lab 04 · leçon animée",
+  "zh": "learn_pattern_matching · 实验 04 · 动画课程"
+ },
+ "title": {
+  "en": "One shape alone",
+  "fr": "Une seule forme",
+  "zh": "单个图形"
+ },
+ "lede": {
+  "en": "Lab 03 compared pairs of shapes for space. This part looks at one shape alone: how thin is too thin? Watch the chip, then answer the pause-and-guess card.",
+  "fr": "Le Lab 03 comparait des paires de formes pour l'espace. Cette partie examine une forme seule : quel thin est trop petit ? Regardez la puce, puis répondez à la carte pause-et-devinez.",
+  "zh": "第 03 实验比较了成对图形的间距。本部分只看一个图形：多 thin 才算太 thin？观看芯片，然后回答“暂停猜一猜”卡片。"
+ },
+ "anchors": {
+  "how":       { "slide": 1, "en": "How",       "fr": "Quel",     "zh": "多"     },
+  "chip":      { "slide": 2, "en": "chip",      "fr": "puce",     "zh": "芯片"   },
+  "five":      { "slide": 2, "en": "Five",      "fr": "Cinq",     "zh": "5"      },
+  "three":     { "slide": 2, "en": "three",     "fr": "trois",    "zh": "3 层"   },
+  "m1s2":      { "slide": 2, "en": "M1",        "fr": "M1",       "zh": "M1"     },
+  "minimum":   { "slide": 3, "en": "minimum",   "fr": "minimale", "zh": "最小"   },
+  "m1s3":      { "slide": 3, "en": "M1",        "fr": "M1",       "zh": "M1"     },
+  "m2s3":      { "slide": 3, "en": "M2",        "fr": "M2",       "zh": "M2"     },
+  "via":       { "slide": 3, "en": "via",       "fr": "via",      "zh": "VIA"    },
+  "horizontal": { "slide": 4, "en": "horizontal", "fr": "horizontale", "zh": "水平" },
+  "vertical":  { "slide": 4, "en": "vertical",  "fr": "verticale", "zh": "垂直"  },
+  "square":    { "slide": 4, "en": "square",    "fr": "carré",    "zh": "正方形" },
+  "look":      { "slide": 5, "en": "Look",      "fr": "Regardez", "zh": "看"     },
+  "wide":      { "slide": 5, "en": "wide",      "fr": "large",    "zh": "宽"     },
+  "tall":      { "slide": 5, "en": "tall",      "fr": "haut",     "zh": "高"     },
+  "pauseQ":    { "slide": 5, "en": "Pause",     "fr": "Pause",    "zh": "暂停"   }
+ },
+ "pattern": {},
+ "initial": { "camera": "full", "focus": "all", "markers": 0 },
+ "timeline": [
+  { "at": "@chip",       "camera": "chip" },
+  { "at": "@square-0.4", "dim": 0.25 },
+  { "at": "@square+2.6", "dim": 1 },
+  { "at": "@look",       "camera": "D", "hl": ["D"] },
+  { "at": "@wide",       "edges": ["D:left", "D:right"] },
+  { "at": "@tall",       "edges": ["D:bottom", "D:top"] },
+  { "at": "@pauseQ-0.4", "dim": 0.25, "edges": [] }
+ ],
+ "show": [
+  { "show": "highlight", "from": "@look", "to": "end", "ids": ["D"] }
+ ],
+ "widgets": { "counter": { "x": 3, "y": 78 } },
+ "overlays": [
+  { "from": "@how", "to": "slide:2", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "How **thin** is too thin?", "fr": "Quel **thin** est trop petit ?", "zh": "多 **thin** 才算太 thin？" } },
+  { "from": "slide:2", "to": "slide:3", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "The same **chip**", "fr": "La même **puce**", "zh": "同一块**芯片**" } },
+  { "from": "slide:2", "to": "slide:3", "x": 66, "y": 3, "type": "tags",
+   "items": [
+    { "at": "@five",  "text": { "en": "five rectangles", "fr": "cinq rectangles", "zh": "5 个矩形" } },
+    { "at": "@three", "text": { "en": "three layers",  "fr": "trois couches",  "zh": "3 层" } },
+    { "at": "@m1s2",  "text": { "en": "A, B, D on M1", "fr": "A, B, D sur M1", "zh": "A、B、D 在 M1 层" } }
+   ] },
+  { "from": "@minimum", "to": "slide:4", "x": 3, "y": 4, "type": "term",
+   "text": { "en": "Min width", "fr": "Largeur minimale", "zh": "最小宽度" },
+   "sub":  { "en": "the minimum width a layer allows", "fr": "la largeur minimale qu'une couche autorise", "zh": "每一层允许的最小宽度" } },
+  { "from": "slide:3", "to": "slide:4", "x": 66, "y": 3, "type": "tags",
+   "items": [
+    { "at": "@m1s3", "text": { "en": "M1: three", "fr": "M1 : trois", "zh": "M1：3" } },
+    { "at": "@m2s3", "text": { "en": "M2: three", "fr": "M2 : trois", "zh": "M2：3" } },
+    { "at": "@via",  "text": { "en": "VIA: two",  "fr": "VIA : deux",  "zh": "VIA：2" } }
+   ] },
+  { "from": "slide:4", "to": "@square", "x": 3, "y": 4, "type": "headline",
+   "text": { "en": "Width and **height**", "fr": "Largeur et **hauteur**", "zh": "宽度与**高度**" } },
+  { "from": "slide:4", "to": "@square", "x": 66, "y": 3, "type": "tags",
+   "items": [
+    { "at": "@horizontal", "text": { "en": "width: horizontal",  "fr": "largeur : horizontale", "zh": "宽度：水平" } },
+    { "at": "@vertical",   "text": { "en": "height: vertical",   "fr": "hauteur : verticale",   "zh": "高度：垂直" } }
+   ] },
+  { "from": "@square", "to": "@square+2.6", "type": "question", "q": 0 },
+  { "from": "@pauseQ", "to": "slide:5:end+0.3", "x": 0, "y": 15, "type": "bigq",
+   "text": { "en": "Is D **too thin**?", "fr": "D est-il trop **thin** ?", "zh": "D 太 **thin** 了吗？" } },
+  { "from": "slide:5:end+0.3", "to": "end", "type": "question" }
+ ],
+ "questions": [
+  { "at": "@square",
+   "text": { "en": "D is one wide and six tall. Which number is its **width**?",
+             "fr": "D fait un de large et six de haut. Quel nombre est sa **largeur** ?",
+             "zh": "D 宽 1、高 6。哪个数字是它的**宽度**？" },
+   "hint": { "en": "The width is the horizontal extent.",
+             "fr": "La largeur est l'extension horizontale.",
+             "zh": "宽度是水平方向上的范围。" },
+   "options": [
+    { "label": { "en": "One",  "fr": "Un",  "zh": "1" },
+     "reply": { "en": "Right. The width is the horizontal extent.",
+                "fr": "Exact. La largeur est l'extension horizontale.",
+                "zh": "对。宽度是水平方向上的范围。" },
+     "correct": true,
+     "reaction": { "anim": { "kind": "pulse", "target": "D" } } },
+    { "label": { "en": "Six",  "fr": "Six",  "zh": "6" },
+     "reply": { "en": "No. Six is the height, the vertical extent.",
+                "fr": "Non. Six est la hauteur, l'extension verticale.",
+                "zh": "不对。6 是高度，即垂直方向上的范围。" },
+     "reaction": { "anim": { "kind": "shake", "target": "D" } } },
+    { "label": { "en": "Seven", "fr": "Sept", "zh": "7" },
+     "reply": { "en": "No. The width is one side, not a sum.",
+                "fr": "Non. La largeur est un côté, pas une somme.",
+                "zh": "不对。宽度是一条边，不是两数之和。" },
+     "reaction": { "anim": { "kind": "shake", "target": "D" } } }
+   ] }
+ ],
+ "question": {
+  "at": "slide:5:end+0.3",
+  "text": { "en": "Is D **too thin** for M1?",
+            "fr": "D est-il trop **thin** pour M1 ?",
+            "zh": "D 在 M1 层上太 **thin** 了吗？" },
+  "hint": { "en": "D is one wide and six tall. The limit on M1 is three.",
+            "fr": "D fait un de large et six de haut. La limite sur M1 est trois.",
+            "zh": "D 宽 1、高 6。M1 层的限制是 3。" },
+  "options": [
+   { "label": { "en": "Yes", "fr": "Oui", "zh": "是" },
+    "reply": { "en": "Right. Its thin is one, under three. Part 2 measures it.",
+               "fr": "Exact. Son thin est un, en dessous de trois. La partie 2 le mesure.",
+               "zh": "对。它的 thin 是 1，小于 3。第 2 部分会测量它。" },
+    "correct": true,
+    "reaction": { "anim": { "kind": "pulse", "target": "D" } } },
+   { "label": { "en": "No", "fr": "Non", "zh": "否" },
+    "reply": { "en": "No. One is under three. Part 2 measures it.",
+               "fr": "Non. Un est en dessous de trois. La partie 2 le mesure.",
+               "zh": "不对。1 小于 3。第 2 部分会测量它。" },
+    "reaction": { "anim": { "kind": "shake", "target": "D" } } },
+   { "label": { "en": "Not enough information", "fr": "Pas assez d'informations", "zh": "信息不足" },
+    "reply": { "en": "No. The width and the limit are both known. Part 2 measures.",
+               "fr": "Non. La largeur et la limite sont toutes deux connues. La partie 2 mesure.",
+               "zh": "不对。宽度和限制都已知。第 2 部分会测量。" },
+    "reaction": { "anim": { "kind": "shake", "target": "D" } } }
+  ]
+ },
+ "chapters": [
+  { "at": "start",   "title": { "en": "One shape alone", "fr": "Une seule forme", "zh": "单个图形" } },
+  { "at": "slide:3", "title": { "en": "The width rule",  "fr": "La règle de largeur", "zh": "宽度规则" } },
+  { "at": "slide:5", "title": { "en": "Pause and guess", "fr": "Pause et devinez", "zh": "暂停猜一猜" } }
+ ],
+ "claims": [
+  { "width": "D", "value": 1, "limit": 3 }
+ ],
+ "pausing": { "tail": 3.0 },
+ "note": {
+  "en": "Slides 1-5 of module01-05-single-layer-region. Data: examples/width_check.py --json on the canonical tiny_patterns.json (saved as lessons/part-1/width-check.json); the engine recomputes every marker from the shapes and rules. Width-only part (CURRICULUM_MAP Lab 04): no gap key, no space claims, no Lab 03 widget.",
+  "fr": "Diapositives 1-5 de module01-05-single-layer-region. Données : examples/width_check.py --json sur le tiny_patterns.json canonique (copie : lessons/part-1/width-check.json) ; le moteur recalcule chaque marqueur à partir des formes et des règles. Partie largeur uniquement (CURRICULUM_MAP Lab 04) : pas de clé gap, pas de revendication d'espace, pas de widget du Lab 03.",
+  "zh": "module01-05-single-layer-region 的第 1-5 张幻灯片。数据：canonical tiny_patterns.json 上的 examples/width_check.py --json（副本：lessons/part-1/width-check.json）；引擎根据图形和规则重新计算每个标记。仅宽度部分（CURRICULUM_MAP Lab 04）：无 gap 键、无间距声明、无 Lab 03 的部件。"
+ }
+}
