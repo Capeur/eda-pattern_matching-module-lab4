@@ -104,6 +104,7 @@
   const I18N = {
     en: {
       play: "Play", pause: "Pause", position: "Position in the lesson", speed: "Playback speed", captions: "CC",
+      fullscreen: "Fullscreen",  // v5.10
       questions: "Questions", vol: "Volume", mute: "Mute", unmute: "Unmute",  // v5.6
       chapters: "Chapters", yourSplit: "Your split", back: "Back to the lesson", subtitles: "Subtitles", subsOff: "Off", sfx: "Sounds",
       paused: "Paused. You are building your own split.", turn: "Pause and guess",
@@ -146,6 +147,7 @@
     },
     fr: {
       play: "Lecture", pause: "Pause", position: "Position dans la leçon", speed: "Vitesse de lecture", captions: "ST",
+      fullscreen: "Plein écran",  // v5.10
       questions: "Questions", vol: "Volume", mute: "Muet", unmute: "Activer le son",  // v5.6
       chapters: "Chapitres", yourSplit: "Votre partition", back: "Revenir à la leçon", subtitles: "Sous-titres", subsOff: "Aucun", sfx: "Sons",
       paused: "En pause. Vous construisez votre propre partition.", turn: "Faites une pause et devinez",
@@ -188,6 +190,7 @@
     },
     zh: {   // v5.4: Chinese voice + slide texts (missing keys fall back to en, see T below)
       play: "播放", pause: "暂停", position: "课程中的位置", speed: "播放速度", captions: "字幕",
+      fullscreen: "全屏",  // v5.10
       questions: "提问", vol: "音量", mute: "静音", unmute: "取消静音",  // v5.6
       chapters: "章节", yourSplit: "你的划分", back: "返回课程", subtitles: "字幕", subsOff: "关闭", sfx: "音效",
       paused: "已暂停。你正在自己尝试。", turn: "暂停并猜一猜",
@@ -433,9 +436,12 @@
     </div>
     <div class="captions" aria-live="off"></div>
     <div class="transport">
+      <div class="scrub"><input type="range" min="0" max="${DUR}" step="0.01" value="0" aria-label="${esc(T.position)}"></div>
       <button class="play" type="button" aria-label="${esc(T.play)}">▶</button>
-      <div class="scrub"><input type="range" min="0" max="${DUR}" step="0.01" value="0" aria-label="${esc(T.position)}"><div class="time">0:00 / ${fmt(DUR)}</div></div>
-      <div class="opts"><div class="seg" role="group" aria-label="${esc(T.speed)}"></div>${cfg.subs ? `<label class="subsel"><span>${esc(T.subtitles)}</span><select></select></label>` : `<button class="tbtn" type="button" aria-pressed="true">${esc(T.captions)}</button>`}<button class="tbtn qbtn" type="button" data-act="qtoggle" aria-pressed="true" title="${esc(T.questions)}">${esc(T.questions)}</button><span class="volbox"><button class="vbtn" type="button" data-act="mute" aria-pressed="false" aria-label="${esc(T.mute)}">🔊</button><input class="vol" type="range" min="0" max="150" step="1" value="100" aria-label="${esc(T.vol)}"><span class="volval">100</span></span><button class="sbtn" type="button" data-snd="sfx" aria-pressed="true">${esc(T.sfx)}</button></div>
+      <div class="time">0:00 / ${fmt(DUR)}</div>
+      <div class="seg" role="group" aria-label="${esc(T.speed)}"></div>
+      <button class="fsbtn" type="button" aria-label="${esc(T.fullscreen)}" title="${esc(T.fullscreen)}">⛶</button>
+      <div class="opts">${cfg.subs ? `<label class="subsel"><span>${esc(T.subtitles)}</span><select></select></label>` : `<button class="tbtn" type="button" aria-pressed="true">${esc(T.captions)}</button>`}<button class="tbtn qbtn" type="button" data-act="qtoggle" aria-pressed="true" title="${esc(T.questions)}">${esc(T.questions)}</button><span class="volbox"><button class="vbtn" type="button" data-act="mute" aria-pressed="false" aria-label="${esc(T.mute)}">🔊</button><input class="vol" type="range" min="0" max="150" step="1" value="100" aria-label="${esc(T.vol)}"><span class="volval">100</span></span><button class="sbtn" type="button" data-snd="sfx" aria-pressed="true">${esc(T.sfx)}</button></div>
     </div>
   </section>
   <div class="cols">
@@ -817,7 +823,8 @@
       if (resumeTimers[qi]) clearTimeout(resumeTimers[qi]);
       resumeTimers[qi] = setTimeout(() => {
         resumeTimers[qi] = 0;
-        if (stage.classList.contains("asking") && askIdx === qi) play(true);   // v5.9.1: automatic resume
+        // v5.9.1: automatic resumes pass fromTimer=true so play() never restarts the part or skips past EOF
+        if (stage.classList.contains("asking") && askIdx === qi) play(true);
       }, ms);
     }
     /** Keep the CSS "live" marker on the asked card only (the one that paints above and catches the pointer). */
@@ -842,8 +849,9 @@
     }
     function play(fromTimer) {
       if (cx.FREE) cx.leaveFree();
-      // v5.9.1: an AUTOMATIC resume (answer timer / reaction end) must never restart the part or skip
-      // past EOF — if the audio already ended there is nothing left to resume, so only dismiss the card.
+      // v5.9.1 ("last question jumps to the next video" fix): an AUTOMATIC resume (answer timer / reaction
+      // end) must never restart the part or skip past EOF — if the audio already ended there is nothing
+      // left to resume, so only dismiss the card and let the player's genuine "ended" flow advance.
       // Only an explicit user replay (transport Play / Space / Continue / chapter) restarts from 0.
       if (au.ended && fromTimer) { dismissAsk(); return; }
       if (!fromTimer && (au.ended || au.currentTime >= DUR - 0.05)) { au.currentTime = 0; resetAsk(0); }
@@ -865,6 +873,25 @@
       resetAsk(tt); render(clock());
     }
     playBtn.addEventListener("click", () => (au.paused ? play() : au.pause()));
+    // v5.10: fullscreen toggle on the .player card (stage + captions + transport together)
+    const fsBtn = $(".fsbtn"), playerCard = $(".player");
+    if (fsBtn && playerCard) {
+      const syncFs = () => {
+        const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        fsBtn.textContent = on ? "⤢" : "⛶";
+        fsBtn.setAttribute("aria-pressed", String(on));
+      };
+      fsBtn.addEventListener("click", () => {
+        const el = playerCard;
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+        } else if (el.requestFullscreen) { el.requestFullscreen(); }
+        else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
+      });
+      document.addEventListener("fullscreenchange", syncFs);
+      document.addEventListener("webkitfullscreenchange", syncFs);
+      syncFs();
+    }
     au.addEventListener("play", () => { playBtn.textContent = "❚❚"; playBtn.setAttribute("aria-label", T.pause); cancelAnimationFrame(raf); loop(); });
     au.addEventListener("pause", () => { playBtn.textContent = "▶"; playBtn.setAttribute("aria-label", T.play); render(clock()); });
     au.addEventListener("seeked", () => render(clock()));
@@ -1074,7 +1101,8 @@
           if (resumeTimers[o.qi]) clearTimeout(resumeTimers[o.qi]);
           resumeTimers[o.qi] = setTimeout(() => {
             resumeTimers[o.qi] = 0;
-            if (stage.classList.contains("asking") && askIdx === o.qi) play(true);   // v5.9.1: automatic resume
+            // v5.9.1: automatic resume — fromTimer=true (never restarts the part or skips past EOF)
+            if (stage.classList.contains("asking") && askIdx === o.qi) play(true);
           }, 2500);
         }
       }));
