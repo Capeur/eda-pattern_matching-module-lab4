@@ -198,3 +198,16 @@ support — plain `http.server` lacks Range, Chromium then reports `seekable=[0,
 `~/.vibe/skills/` — lesson-animator v5.9.1 (`engine/player.html`, `engine/lesson-engine.js`,
 `scripts/build_lesson.py` VERSION, `SKILL.md`, `CHANGELOG.md`) commit `acf32e79db2e8d88f99ab22e4e63369bb2557393`; auto-lab mandatory
 Gate 5 rule + `scripts/test_last_question.py` commit `a5e57d265c1ebfcfd3499cc97e445115284da40d`.
+
+
+### Mobile-First UI/UX Upgrade (2026-12-22) — Step 7 addendum
+
+UI/HTML/CSS/JS only; zero TTS regeneration. Mobile audit (390x844+844x390, Light+Dark, EN/FR/ZH)
+found and fixed: shell horizontal overflow from unwrapped inline `<code>` (Lab3: 88px), cramped
+≤640px header, <44px lab touch targets, non-full-bleed canvas, late 860px stack breakpoint.
+Fixes shipped as `site_src/page.css` append + `site_src/lab-mobile.css` (injected by `build_site.py`)
++ shell iframe ResizeObserver auto-height in `site_src/index.html.tmpl`.
+All verification green (test_site, test_lab_site, check_lesson 0/0, test_last_question PASS×3,
+mobile audit 0 overflow). Patterns folded into `~/.vibe/skills/` at commit `551d7ef0961e49d98985356048d66bddca4ffa17`
+(`lesson-animator/reference/mobile-ui-reference.css`, `auto-lab/scripts/mobile_audit.py`,
+auto-lab SKILL.md §7 + Gate 5 landscape pass, lesson-animator CHANGELOG 5.9.3).
