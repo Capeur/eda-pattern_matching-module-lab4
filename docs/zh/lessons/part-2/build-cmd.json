@@ -1,0 +1,28 @@
+{
+  "tool": "build_lesson.py",
+  "engine_version": "5.11.0",
+  "argv": [
+    "--storyboard",
+    "lessons/part-2/storyboard.json",
+    "--timing",
+    "build/part-2/timing-zh.json",
+    "--audio",
+    "build/part-2/lesson-zh.m4a",
+    "--lang",
+    "zh",
+    "--out",
+    "docs/zh/lessons/part-2",
+    "--fonts",
+    "site_src/fonts",
+    "--storage-key",
+    "lab04-lesson-speed",
+    "--data",
+    "lessons/part-2/width-check.json",
+    "--subs",
+    "en=build/part-2/timing-en.json",
+    "--subs",
+    "fr=build/part-2/timing-fr.json"
+  ],
+  "cwd": "/home/capeur/Documents/3A/SJTU/VLSI_Mort/test2/eda-pattern_matching-module-lab4",
+  "timestamp_utc": "2026-12-22T12:11:03+00:00"
+}
